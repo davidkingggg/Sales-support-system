@@ -1,0 +1,73 @@
+{
+  "production_orders": [
+    {
+      "production_order_no": "PO-20260901-88",
+      "sales_order_no": "SO-20260830-01",
+      "product_grade": "421#",
+      "planned_quantity": 500,
+      "completed_quantity": 500,
+      "factory": "新疆石河子一分厂",
+      "status": "已完工出库",
+      "scheduled_delivery": "2026-09-02"
+    },
+    {
+      "production_order_no": "PO-20260902-92",
+      "sales_order_no": "SO-20260825-02",
+      "product_grade": "421#",
+      "planned_quantity": 800,
+      "completed_quantity": 600,
+      "factory": "新疆奎屯二分厂",
+      "status": "连续排产中",
+      "scheduled_delivery": "2026-09-06"
+    }
+  ],
+  "logistics_trackings": [
+    {
+      "waybill_no": "WB-20260902-771",
+      "sales_order_no": "SO-20260830-01",
+      "carrier": "顺安大宗物流",
+      "truck_license": "新A·88329",
+      "driver_phone": "139****1122",
+      "origin": "新疆石河子",
+      "destination": "内蒙古包头晶澳基地",
+      "status": "在途正常",
+      "eta": "2026-09-07 18:00:00",
+      "has_exception": false,
+      "last_checkpoint": "甘肃酒泉服务区 (2026-09-04 06:30)"
+    },
+    {
+      "waybill_no": "WB-20260903-889",
+      "sales_order_no": "SO-20260825-02",
+      "carrier": "西联干线汽车运输",
+      "truck_license": "陕B·66210",
+      "driver_phone": "138****9988",
+      "origin": "新疆奎屯",
+      "destination": "宁夏石嘴山大全工厂",
+      "status": "在途遇雨阻延误",
+      "eta": "2026-09-09 12:00:00",
+      "has_exception": true,
+      "exception_reason": "连霍高速哈密段强降雨管制，滞留约12小时",
+      "last_checkpoint": "新疆哈密检查站 (2026-09-04 08:10)"
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_no": "INV-202608-881",
+      "contract_no": "CT-202608-001",
+      "customer_name": "晶澳太阳能科技股份有限公司",
+      "amount": 6400000.0,
+      "issued_date": "2026-08-31",
+      "status": "已开具已寄送",
+      "tax_rate": 0.13
+    },
+    {
+      "invoice_no": "INV-202607-332",
+      "contract_no": "CT-202608-005",
+      "customer_name": "苏州世培压铸合金材料有限公司",
+      "amount": 1250000.0,
+      "issued_date": "2026-07-28",
+      "status": "已开具已催收",
+      "tax_rate": 0.13
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "RM-01": {
+    "rule_name": "到期应收款项跟进",
+    "stage": "售后",
+    "node_id": "POST-01",
+    "is_enabled": true,
+    "severity_default": "amber",
+    "thresholds": {
+      "advance_days": [
+        7,
+        3,
+        1
+      ],
+      "overdue_red_days": 1,
+      "min_amount_threshold": 10000.0
+    },
+    "description": "应收账款到期前 7/3/1 天阶梯提醒，逾期超过 1 天升级为红灯督办；起算金额门槛以下的小额应收不预警。"
+  },
+  "RM-02": {
+    "rule_name": "订单下达与排产跟进",
+    "stage": "售中",
+    "node_id": "SAL-01/02",
+    "is_enabled": true,
+    "severity_default": "amber",
+    "thresholds": {
+      "advance_days": [
+        7,
+        3
+      ]
+    },
+    "description": "订单下达与工厂排产节点按 7/3 天档位提醒（引擎待订单承诺交期字段接通后启用扫描）。"
+  },
+  "RM-03": {
+    "rule_name": "报价未回复跟进",
+    "stage": "售前",
+    "node_id": "PRE-04",
+    "is_enabled": true,
+    "severity_default": "amber",
+    "thresholds": {
+      "overdue_days": 3
+    },
+    "description": "报价发出后超 3 天未获客户回复，提醒业务员跟进（引擎待寄样/报价单据接通后启用扫描）。"
+  },
+  "RM-04": {
+    "rule_name": "客诉响应时效",
+    "stage": "售后",
+    "node_id": "POST-02",
+    "is_enabled": true,
+    "severity_default": "red",
+    "thresholds": {
+      "respond_hours": 24,
+      "close_days": 7
+    },
+    "description": "客诉 24 小时内须响应、7 天内闭环，超时进红灯区（引擎待客诉工单接通后启用扫描）。"
+  },
+  "RM-05": {
+    "rule_name": "线索与首次联系跟进",
+    "stage": "售前",
+    "node_id": "PRE-01/02",
+    "is_enabled": true,
+    "severity_default": "amber",
+    "thresholds": {
+      "followup_hours": 48
+    },
+    "description": "新线索 48 小时未跟进提醒（引擎待线索/商机对象接通后启用扫描）。"
+  },
+  "RM-06": {
+    "rule_name": "内销合同盖章扫描件回传",
+    "stage": "售前",
+    "node_id": "PRE-06",
+    "is_enabled": true,
+    "severity_default": "red",
+    "thresholds": {
+      "overdue_days": 3
+    },
+    "description": "合同审批通过后，超 3 天未回传正式盖章扫描件触发红灯督办。"
+  },
+  "RM-07": {
+    "rule_name": "物流运单在途异常滞留",
+    "stage": "售中",
+    "node_id": "SAL-04",
+    "is_enabled": true,
+    "severity_default": "red",
+    "thresholds": {
+      "stagnant_hours": 24
+    },
+    "description": "在途车辆超过 24 小时无 GPS 轨迹或出现恶劣天气管制等异常事件，即刻告警。"
+  }
+}

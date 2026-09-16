@@ -1,0 +1,126 @@
+{
+  "groups": {
+    "default_sales": {
+      "id": "default_sales",
+      "name": "主测试群 / 销售大群",
+      "webhook_url": "https://oapi.dingtalk.com/robot/send?access_token=YOUR_DINGTALK_ACCESS_TOKEN",
+      "secret": "YOUR_DINGTALK_SECRET",
+      "created_at": "2026-09-09 22:08:00",
+      "note": "系统主通道"
+    },
+    "finance_risk": {
+      "id": "finance_risk",
+      "name": "财务风控督办群",
+      "webhook_url": "",
+      "secret": "",
+      "created_at": "2026-09-09 22:20:00",
+      "note": "待配 Webhook"
+    },
+    "logistics_ops": {
+      "id": "logistics_ops",
+      "name": "物流调度与跟单群",
+      "webhook_url": "",
+      "secret": "",
+      "created_at": "2026-09-09 22:20:00",
+      "note": "待配 Webhook"
+    }
+  },
+  "contacts": {
+    "王芏洋": {
+      "name": "王芏洋",
+      "mobile": "",
+      "userid": "ding_user_001",
+      "role": "业务助理"
+    },
+    "高益星": {
+      "name": "高益星",
+      "mobile": "13800000001",
+      "userid": "",
+      "role": "资深业务员"
+    },
+    "余彬": {
+      "name": "余彬",
+      "mobile": "13800000002",
+      "userid": "",
+      "role": "销售经理"
+    },
+    "张毅": {
+      "name": "张毅",
+      "mobile": "",
+      "userid": "",
+      "role": "业务员"
+    },
+    "桂凯": {
+      "name": "桂凯",
+      "mobile": "",
+      "userid": "",
+      "role": "业务员"
+    },
+    "许凯涯": {
+      "name": "许凯涯",
+      "mobile": "",
+      "userid": "",
+      "role": "业务员"
+    },
+    "跟单/内勤": {
+      "name": "跟单/内勤",
+      "mobile": "13800000003",
+      "userid": "",
+      "role": "供应链调度员"
+    }
+  },
+  "routes": {
+    "RM-01": {
+      "event_name": "应收账款逾期与到期倒计时 (RM-01)",
+      "target_groups": [
+        "default_sales"
+      ],
+      "dynamic_owner": true,
+      "fixed_cc": [
+        "王芏洋"
+      ],
+      "auto_todo": true,
+      "todo_deadline": "今日 18:00 前",
+      "is_at_all": false
+    },
+    "RM-06": {
+      "event_name": "合同盖章超期未回传扫描件 (RM-06)",
+      "target_groups": [
+        "default_sales"
+      ],
+      "dynamic_owner": true,
+      "fixed_cc": [
+        "王芏洋"
+      ],
+      "auto_todo": true,
+      "todo_deadline": "今日 18:00 前",
+      "is_at_all": false
+    },
+    "RM-07": {
+      "event_name": "物流运输异常与在途滞留 (RM-07)",
+      "target_groups": [
+        "default_sales"
+      ],
+      "dynamic_owner": true,
+      "fixed_cc": [
+        "王芏洋"
+      ],
+      "auto_todo": true,
+      "todo_deadline": "今日 18:00 前",
+      "is_at_all": false
+    },
+    "M7_REPORT": {
+      "event_name": "每日 AI 行情早报全景推导 (M7)",
+      "target_groups": [
+        "default_sales"
+      ],
+      "dynamic_owner": false,
+      "fixed_cc": [
+        "王芏洋"
+      ],
+      "auto_todo": false,
+      "todo_deadline": "今日 18:00 前",
+      "is_at_all": false
+    }
+  }
+}

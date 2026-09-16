@@ -1,0 +1,145 @@
+[
+  {
+    "user_id": "ding_user_001",
+    "name": "王芏洋",
+    "mobile": "",
+    "department": "营销一部",
+    "title": "业务助理",
+    "roles": [
+      "业务助理",
+      "系统管理员"
+    ],
+    "responsibilities": [
+      "内贸销售支持",
+      "销售中台系统运维",
+      "预警督办跟进"
+    ],
+    "focus_products": [
+      "工业硅",
+      "有机硅",
+      "多晶硅"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "高益星",
+    "mobile": "13800000001",
+    "department": "营销一部",
+    "title": "资深业务员",
+    "roles": [
+      "业务员"
+    ],
+    "responsibilities": [
+      "内贸客户维护",
+      "合金铝下游客户跟进"
+    ],
+    "focus_products": [
+      "工业硅",
+      "铝合金"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "余彬",
+    "mobile": "13800000002",
+    "department": "营销一部",
+    "title": "销售经理",
+    "roles": [
+      "业务员"
+    ],
+    "responsibilities": [
+      "光伏下游客户维护",
+      "多晶硅订单跟进"
+    ],
+    "focus_products": [
+      "工业硅",
+      "多晶硅"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "张毅",
+    "mobile": "",
+    "department": "营销一部",
+    "title": "业务员",
+    "roles": [
+      "业务员"
+    ],
+    "responsibilities": [
+      "有机硅下游客户维护"
+    ],
+    "focus_products": [
+      "有机硅"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "桂凯",
+    "mobile": "",
+    "department": "营销一部",
+    "title": "业务员",
+    "roles": [
+      "业务员"
+    ],
+    "responsibilities": [
+      "多晶硅客户订单跟进"
+    ],
+    "focus_products": [
+      "多晶硅"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "许凯涯",
+    "mobile": "",
+    "department": "营销一部",
+    "title": "业务员",
+    "roles": [
+      "业务员"
+    ],
+    "responsibilities": [
+      "内贸客户开发与维护"
+    ],
+    "focus_products": [
+      "工业硅"
+    ],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  },
+  {
+    "user_id": "",
+    "name": "跟单/内勤",
+    "mobile": "13800000003",
+    "department": "供应链部",
+    "title": "供应链调度员",
+    "roles": [
+      "跟单",
+      "内勤"
+    ],
+    "responsibilities": [
+      "订单排产跟踪",
+      "物流在途监控",
+      "发货协调"
+    ],
+    "focus_products": [],
+    "is_active": true,
+    "enable_ding_at": true,
+    "enable_todo": true
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "gate_passed": true,
+  "version": "v2.0",
+  "report_date": "2026-09-16",
+  "facts_fingerprint": "e0b19770c7d3",
+  "validated_at": "2026-09-16 09:45:49",
+  "warnings": [
+    "催款/账期表述未声明数据来源边界"
+  ],
+  "analysis": {
+    "version": "v2.0",
+    "report_date": "2026-09-16",
+    "quick_read": {
+      "basis": "基差图口径 656（前值 606，Δ+50），现货升水盘面，结构走强。",
+      "ma": "SI2611 收盘 8430 低于 MA20 8750，MA5 8666 亦在下方，状态为承压 MA20。",
+      "price_lock_window": "盘面弱于均线但现货升水，锁价窗口对买方关闭，推基差点价。",
+      "collection_window": "盘面月环比 -3.21% 趋势弱，参考判断为收紧账期催款（账期数据缺数）。"
+    },
+    "si_pattern": "供给端开工率 27.79% 处低位，新疆 53.42% 高于西南（云南 20.11%、四川 20.31%），收缩集中水电区。仓单 33559（Δ+24）未见去化。规格价差 421#-441# 为 138，化学级需求强于合金级。基差 656 走扩 50，现货升水结构明确。该结论基于降级数据（观测日 2026-09-14）。",
+    "si_strategy": "441# 挺价前提：基差为正且走扩（656, Δ+50）+ 高品级价差未收窄（138）。参考判断为维持 441# 报价，优先去化 553#。失效条件：基差跌回 606 以下或 421#-441# 价差收敛至 100 附近。",
+    "sf_pattern": "硅铁开工率 60.26%，仓单 11850。SF2611 收盘 6014，MA20 6139.5 方向向上，状态为 MA20 上方回落。月环比 +0.77% 显示中期企稳。成本端推升（Mysteel 2026-09-14），盘面贴水现货结构未变。该结论基于降级数据。",
+    "sf_strategy": "硅铁盘面 MA20 上方回落，中期趋势未破。参考判断为随行就市出货，不推挺价。失效条件：收盘跌破 MA20 6139.5 且 MA20 方向转下，则转锁量不锁价。",
+    "decisions": [
+      {
+        "variety": "工业硅 441#",
+        "title": "【挺价】",
+        "basis": "基差 656 走扩 50，421#-441# 价差 138，现货升水结构支撑报价。",
+        "invalid": "基差跌回 606 以下或 421#-441# 价差收敛至 100 附近。",
+        "type": "hold"
+      },
+      {
+        "variety": "有机硅 DMC",
+        "title": "【推基差点价】",
+        "basis": "PS2611 月环比 -2.46%，盘面弱于现货，客户点价意愿上升。",
+        "invalid": "PS2611 月环比转正且站稳 MA20（缺数，待补均线）。",
+        "type": "normal"
+      },
+      {
+        "variety": "硅铁 75#",
+        "title": "【随行就市出货】",
+        "basis": "SF2611 收盘 6014 低于 MA20 6139.5，中期趋势未破但短期承压。",
+        "invalid": "收盘跌破 MA20 6139.5 且 MA20 方向转下。",
+        "type": "normal"
+      },
+      {
+        "variety": "期货套保 · 参考判断",
+        "title": "【收紧账期催款】",
+        "basis": "SI2611 月环比 -3.21%，趋势位置转弱，价格下行压力期。",
+        "invalid": "SI2611 月环比转正且基差收敛至 606 以下。",
+        "type": "hold"
+      }
+    ],
+    "certainty": {
+      "facts_used": [
+        "basis.value",
+        "basis.prev",
+        "derived.basis_delta",
+        "futures.si.close",
+        "futures.si.ma20",
+        "futures.si.ma_state",
+        "futures.si.m_change_pct",
+        "futures.sf.close",
+        "futures.sf.ma20",
+        "futures.sf.ma_state",
+        "futures.sf.m_change_pct",
+        "futures.ps.m_change_pct",
+        "spot.si_spot_by_grade.421#.avg",
+        "spot.si_spot_by_grade.441#.avg",
+        "derived.grade_spread_421_441",
+        "supply.si_op_rate",
+        "supply.si_op_rate_by_prov.新疆",
+        "supply.si_op_rate_by_prov.云南",
+        "supply.si_op_rate_by_prov.四川",
+        "inventory.warrant_si",
+        "derived.warrant_si_chg",
+        "inventory.warrant_sf",
+        "data_health.degraded"
+      ],
+      "unknowns": [
+        "客户库存天数",
+        "应收账款账期",
+        "PS2611 均线数据",
+        "当日快讯（采集窗口内无）"
+      ]
+    }
+  }
+}

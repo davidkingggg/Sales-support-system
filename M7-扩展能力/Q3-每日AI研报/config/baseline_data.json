@@ -1,0 +1,457 @@
+{
+  "meta": {
+    "date": "2026-09-14",
+    "report_date": "2026-09-14",
+    "sources": "百川盈孚 · 我的钢铁网 · 上海有色网 · 铁合金在线 · 奇货可查 · 新浪期货",
+    "notes": "HTTP并行采集+浏览器子代理补齐；快照 data/collected_sources_20260914.json"
+  },
+  "kpis": {
+    "si_main_close": 8865,
+    "si_main_change": 0.91,
+    "si_main_m_change": 7.58,
+    "si_spot_avg": 9261,
+    "si_spot_change_val": 0,
+    "si_spot_change_pct": 0.0,
+    "si_basis": 605,
+    "si_op_rate": 27.79,
+    "si_op_rate_change": -0.62,
+    "sf_main_close": 6170,
+    "sf_main_change": 1.48,
+    "sf_main_m_change": 8.13,
+    "sf_nx_price": 6100,
+    "sf_nx_change": 150,
+    "sf_util_rate": 60.26,
+    "sf_util_rate_change": -0.78,
+    "sf_monthly_output": 500110,
+    "adc12_price": 24100,
+    "adc12_change": 0,
+    "fx_usdcny": 6.7082,
+    "sifei_index_75": 6403.57,
+    "sifei_index_75_chg": -0.96,
+    "sifei_index_72": 5891.12,
+    "sifei_index_72_chg": 1.3,
+    "lantan_shenmu_xiaoliao": 1016.5,
+    "lantan_shenmu_zonghe": 1011.3,
+    "zhenzhuangjiao_shujiao": 10101,
+    "shiyoujiao_avg": 3344,
+    "shimodianji_avg": 17181
+  },
+  "futures_overview": [
+    {
+      "name": "工业硅 SI2611（主力）",
+      "close": 8865,
+      "settle": 8825,
+      "change_pct": 0.91,
+      "m_change_pct": 7.58,
+      "volume": 303478,
+      "open_interest": 334986,
+      "vol_oi_ratio": 0.91
+    },
+    {
+      "name": "硅铁 SF2611（主力）",
+      "close": 6170,
+      "settle": 6158,
+      "change_pct": 1.48,
+      "m_change_pct": 8.13,
+      "volume": 489668,
+      "open_interest": 470698,
+      "vol_oi_ratio": 1.04
+    },
+    {
+      "name": "多晶硅 PS2611（下游联动）",
+      "close": 37035,
+      "settle": 36815,
+      "change_pct": -1.52,
+      "m_change_pct": 11.48,
+      "volume": 99638,
+      "open_interest": 116958,
+      "vol_oi_ratio": 0.85
+    },
+    {
+      "name": "沪铝 AL2611（铝合金联动）",
+      "close": 24050,
+      "settle": 23955,
+      "change_pct": 0.56,
+      "m_change_pct": 2.01,
+      "volume": 69127,
+      "open_interest": 144074,
+      "vol_oi_ratio": 0.48
+    }
+  ],
+  "si_spot_table": [
+    {
+      "spec": "441#",
+      "region": "四川(黄埔港)",
+      "low": 9300,
+      "high": 9600,
+      "avg": 9450,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "441#",
+      "region": "新疆(天津港)",
+      "low": 9100,
+      "high": 9300,
+      "avg": 9200,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "441#",
+      "region": "云南(昆明港)",
+      "low": 9300,
+      "high": 9500,
+      "avg": 9400,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "421#",
+      "region": "四川(黄埔港)",
+      "low": 9400,
+      "high": 9600,
+      "avg": 9500,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "421#",
+      "region": "云南(昆明港)",
+      "low": 9400,
+      "high": 9700,
+      "avg": 9550,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "421#",
+      "region": "内蒙(天津港)",
+      "low": 9300,
+      "high": 9500,
+      "avg": 9400,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "421#",
+      "region": "新疆(天津港)",
+      "low": 9400,
+      "high": 9600,
+      "avg": 9500,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "四川(黄埔港)",
+      "low": 9000,
+      "high": 9200,
+      "avg": 9100,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "重庆(黄埔港)",
+      "low": 9000,
+      "high": 9200,
+      "avg": 9100,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "云南通氧(昆明港)",
+      "low": 9000,
+      "high": 9200,
+      "avg": 9100,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "云南(昆明港)",
+      "low": 8800,
+      "high": 9000,
+      "avg": 8900,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "内蒙通氧(出厂)",
+      "low": 8900,
+      "high": 9200,
+      "avg": 9050,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "新疆通氧(天津港)",
+      "low": 8900,
+      "high": 9200,
+      "avg": 9050,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "553#",
+      "region": "华东",
+      "low": 9100,
+      "high": 9400,
+      "avg": 9250,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "3303#",
+      "region": "云南(昆明港)",
+      "low": 9700,
+      "high": 10000,
+      "avg": 9850,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "3303#",
+      "region": "四川(黄埔港)",
+      "low": 9500,
+      "high": 9900,
+      "avg": 9700,
+      "unit": "元/吨"
+    },
+    {
+      "spec": "3303#",
+      "region": "内蒙(天津港)",
+      "low": 9900,
+      "high": 10100,
+      "avg": 10000,
+      "unit": "元/吨"
+    }
+  ],
+  "sf_spot_table": [
+    {
+      "region": "宁夏",
+      "p75": 6100,
+      "p72": 5750,
+      "change75": 150
+    },
+    {
+      "region": "甘肃",
+      "p75": 6100,
+      "p72": 5750,
+      "change75": 100
+    },
+    {
+      "region": "青海",
+      "p75": 6100,
+      "p72": 5750,
+      "change75": 100
+    },
+    {
+      "region": "内蒙",
+      "p75": 6000,
+      "p72": 5750,
+      "change75": 0
+    },
+    {
+      "region": "陕西",
+      "p75": 6100,
+      "p72": 5720,
+      "change75": 100
+    },
+    {
+      "region": "山西",
+      "p75": 6150,
+      "p72": 5770,
+      "change75": 100
+    }
+  ],
+  "dmc_region_table": [
+    {
+      "region": "华东",
+      "low": 13600,
+      "high": 14000,
+      "avg": 13800
+    },
+    {
+      "region": "华中",
+      "low": 13500,
+      "high": 14000,
+      "avg": 13750
+    },
+    {
+      "region": "华北",
+      "low": 13300,
+      "high": 13700,
+      "avg": 13500
+    },
+    {
+      "region": "西北",
+      "low": 13300,
+      "high": 14000,
+      "avg": 13650
+    },
+    {
+      "region": "西南",
+      "low": 13300,
+      "high": 14000,
+      "avg": 13650
+    }
+  ],
+  "silicone_foreign_trade_table": [
+    {
+      "variety": "DMC（双口径之一）",
+      "domestic_price": 13750,
+      "fob_usd": 2046,
+      "date": "2026-08-27",
+      "change_7d": 3.0,
+      "signal": "强势上行"
+    },
+    {
+      "variety": "高分子生胶",
+      "domestic_price": 15250,
+      "fob_usd": 2269,
+      "date": "2026-08-27",
+      "change_7d": 3.39,
+      "signal": "强势上行"
+    },
+    {
+      "variety": "107胶",
+      "domestic_price": 14000,
+      "fob_usd": 2083,
+      "date": "2026-08-27",
+      "change_7d": 1.82,
+      "signal": "强势上行"
+    },
+    {
+      "variety": "强力纯107胶",
+      "domestic_price": 15550,
+      "fob_usd": 2314,
+      "date": "2026-08-27",
+      "change_7d": 0.0,
+      "signal": "震荡整理"
+    },
+    {
+      "variety": "普通硅油（国产）",
+      "domestic_price": 15250,
+      "fob_usd": 2269,
+      "date": "2026-08-27",
+      "change_7d": 0.0,
+      "signal": "震荡整理"
+    },
+    {
+      "variety": "沉淀法白炭黑",
+      "domestic_price": 7050,
+      "fob_usd": 1049,
+      "date": "2026-08-27",
+      "change_7d": 0.0,
+      "signal": "震荡整理"
+    }
+  ],
+  "news_today": [
+    {
+      "title": "百川盈孚 09-14 金属硅：均价9261元/吨，9月11日，金属硅均价9261元/吨，价格较上一个统计日价格持稳。焦煤价格走低拖累工业硅盘面走弱，主力合约在8650元/吨反复震荡，叠加多晶",
+      "url": "https://www.baiinfo.com/guichanye/jinshugui",
+      "source": "百川盈孚",
+      "published_date": "2026-09-14",
+      "category_tag": "工业硅"
+    },
+    {
+      "title": "百川盈孚 09-14 碳素：9月11日，百川盈孚石墨电极市场成交持稳，价格在15400-22600元/吨，主流规格市场均价17181元/吨，较上一工作日持稳。成本端石油焦偏强运行，针状焦小",
+      "url": "https://www.baiinfo.com/tansuchanye/shimodianji",
+      "source": "百川盈孚",
+      "published_date": "2026-09-14",
+      "category_tag": "碳素电极"
+    },
+    {
+      "title": "Mysteel 2026-09-11 指数：硅铁75# 6403.57（-0.96%）/72# 5991.02（-1.03%），成本端持续推升",
+      "url": "https://index.mysteel.com/xpic/detail.html?tabName=guitie",
+      "source": "我的钢铁网",
+      "published_date": "2026-09-14",
+      "category_tag": "硅铁/成本端"
+    },
+    {
+      "title": "Mysteel 09-14 兰炭：神木兰炭综合指数1011.3(-0.3)；府谷1061.7(+0.0)；lantan.mysteel.com 频道页价格块显示日期 2026-09-14；电石栏目仅有快讯标题（9/11、9/10、9/9、9/8、9/7、9/4、9/3、9/2『Mysteel电石价格行情』），页面未渲染电石具体采购价数值，未编造。",
+      "url": "https://lantan.mysteel.com/",
+      "source": "我的钢铁网",
+      "published_date": "2026-09-14",
+      "category_tag": "成本端"
+    },
+    {
+      "title": "铁合金在线 09-14：硅铁招标价指数 113.84 点 +1.64% 钒产业指数 84.28 点 0.00% 钛矿综合指数 61.41 点 -",
+      "url": "https://www.cnfeol.com/guitie/",
+      "source": "铁合金在线",
+      "published_date": "2026-09-14",
+      "category_tag": "硅铁钢招"
+    }
+  ],
+  "digest": {
+    "baiinfo_silicon_note": "百川频道页摘要（09-14）：9月11日，金属硅均价9261元/吨，价格较上一个统计日价格持稳。焦煤价格走低拖累工业硅盘面走弱，主力合约在8650元/吨反复震荡，叠加多晶硅四季度减产预期，下游采购存在收缩风险，市场多头信心受挫，市场交投氛围谨慎。短期工业硅行情大概率维持区间震荡，单边趋势暂难显现。 9月11日，金属硅均价9261元/吨，价格较上一个统计日价格持稳。焦煤价格走低拖累工业硅盘面走弱，主力合约在8650元/吨反复震荡，叠加多晶硅四季度减产预期，下游采购存在收缩风险，市场多头信心受挫，市场交投氛围谨慎。短期工业硅行情大概率维持区间震荡，单边趋势暂难显现。 行情快递 市场均价 价格汇总 2026年9月11日百川盈孚金属硅市场参考价格 09-11 11:32 9月11日中国金属硅现货价格(97硅) 09-11 11:32 9月11日中国金属硅现货价格(99硅) 09-11 11:32 9月11日中国金属硅现货价格(421) 09-11 11:31 9月11日中国金属硅现货价格(通氧553) 09-11 11:30 2026年9月10日百川盈孚金属硅市场参考价格 09-10 11:41 9月10日 <a href='https://www.baiinfo.com/guichanye/jinshugui' target='_blank'>百川原文</a><br>※ 分规格分区域明细页会员登录态失效（HTTP 无明细表），上表沿用最近一次观察明细口径。",
+    "dmc_channel_note": "百川频道页摘要（09-14）： <a href='https://www.baiinfo.com/youjiguichanye/youjiguizhongjianti' target='_blank'>原文</a><br>※ 五区域明细为既有口径（登录墙未更新），最新主流参考区间以上述摘要为准。",
+    "fx_note": "FOB 折算参考 = 国内价 ÷ 6.7082（ECB 口径 2026-09-11），非实际出口报价；聚硅氧烷出口月度海关数据下期接入。",
+    "graphite_para": "市场成交价区间与主流均价见卡片。百川日评（09-14）：9月11日，百川盈孚石墨电极市场成交持稳，价格在15400-22600元/吨，主流规格市场均价17181元/吨，较上一工作日持稳。成本端石油焦偏强运行，针状焦小幅上调、煤沥青大幅跳涨，使石墨电极综合生产成本全线推升。原料成本涨幅显著高于成品涨幅，行业利润持续被压缩、逼近盈亏线，石墨电极企业求涨意愿强烈。 9月11日，百川盈孚石墨电极市场成交持稳，价格在15400-22600元/吨，主流规格市场均价17181元/吨，较上一工作日持稳。成本端石油焦偏强运行，针状焦小幅上调、煤沥青大幅跳涨，使石墨电极综合生产成本全线推升。原料成本涨幅显著高于成品涨幅，行业利润持续被压缩、逼近盈亏线，石墨电极企业求涨意愿强烈。 企业动态 超高 高功 普通 《2026年中国炭素制品产能分布地图》火热订购中 12-15 08:59 方大蓉光石墨电极市场动态 09-11 08:52 河南昇瑞炭材料石墨电极价格动态 09-11 08:50 开封平煤新型炭材料石墨电极价格动态 09-11 08:49 焦作市中州石墨电极价格动态 09-11 08:46 南通扬子碳素石墨电极价格动态 09-11 08:45 <a href='https://www.baiinfo.com/tansuchanye/shimodianji' target='_blank'>百川原文</a>",
+    "sifei_index_note": "Mysteel 硅铁价格指数（2026-09-11）：75# 6403.57（日环比 -0.96%）/ 72# 5991.02（-1.03%）。<a href='https://index.mysteel.com/xpic/detail.html?tabName=guitie' target='_blank'>Mysteel指数原文</a><br>※ 分产区价格汇总需扫码登录，左表沿用最近观察口径，官方指数佐证重心方向。",
+    "graphite_card": {
+      "val": "17,181",
+      "chg": "+0",
+      "cls": "na",
+      "src": "百川盈孚 09-14 持稳"
+    },
+    "upstream_si_news": [
+      {
+        "variety": "兰炭成本",
+        "title": "Mysteel 09-14：神木兰炭综合指数1011.3(-0.3)、府谷1061.7(+0.0)；lantan.mysteel.com 频道页价格块显示日期 2026-09-14；电石栏目仅有快讯标题（9/11、9/10、9/9、9/8、9/7、9/4、9/3、9/2『Mysteel电石价格行情』），页面未渲染电石具体采购价数值，未编造。，成本推升延续",
+        "url": "https://lantan.mysteel.com/",
+        "source": "我的钢铁网"
+      },
+      {
+        "variety": "针状焦",
+        "title": "百川盈孚 09-14：9月11日，中国针状焦市场均价熟焦10101元/吨，较上一工作日持稳，生焦市场平均价格7720元/吨，较上一工作日持稳。今日国内针状焦市场高位运行。油系针状焦价格持续上推、订单偏缓",
+        "url": "https://www.baiinfo.com/tansuchanye/zhenzhuangjiao",
+        "source": "百川盈孚"
+      },
+      {
+        "variety": "石墨电极",
+        "title": "百川盈孚 09-14：9月11日，百川盈孚石墨电极市场成交持稳，价格在15400-22600元/吨，主流规格市场均价17181元/吨，较上一工作日持稳。成本端石油焦偏强运行，针状焦小幅上调、煤沥青大幅跳",
+        "url": "https://www.baiinfo.com/tansuchanye/shimodianji",
+        "source": "百川盈孚"
+      },
+      {
+        "variety": "石油焦",
+        "title": "百川盈孚 09-14：9月11日，石油焦市场均价3344元/吨，较上一工作日上调12元/吨，涨幅0.36%。今日石油焦市场出货尚可，主营石油焦稳价按单出货，地炼石油焦出货偏好，原油价格高位支撑下，叠加下",
+        "url": "https://www.baiinfo.com/shiyou/shiyoujiao",
+        "source": "百川盈孚"
+      }
+    ],
+    "upstream_sf_news": [
+      {
+        "variety": "兰炭成本",
+        "title": "Mysteel 09-14：神木兰炭指数上行（综合1011.3），硅铁电力成本刚性抬升",
+        "url": "https://lantan.mysteel.com/",
+        "source": "我的钢铁网"
+      },
+      {
+        "variety": "主产区电价",
+        "title": "百川盈孚：宁夏、内蒙等主产区能耗双控与电价浮动政策执行（上调5%-15%），硅铁电力成本刚性托底",
+        "url": "https://www.baiinfo.com/",
+        "source": "百川盈孚"
+      }
+    ],
+    "downstream_si_news": [
+      {
+        "variety": "多晶硅",
+        "title": "多晶硅致密料明细页需登录，沿用最近观察口径（头部厂家减产检修，低价货源消化）",
+        "url": "https://www.baiinfo.com/guichanye/duojinggui",
+        "source": "百川盈孚"
+      },
+      {
+        "variety": "沪铝联动",
+        "title": "新浪期货 09-14：沪铝主力AL2611盘中24000.0元/吨(-0.74%)，有色板块联动",
+        "url": "https://finance.sina.com.cn/futures/quotes/AL2611.shtml",
+        "source": "新浪期货"
+      }
+    ],
+    "downstream_sf_news": [
+      {
+        "variety": "炼钢钢招",
+        "title": "铁合金在线 09-14：硅铁招标价指数 113.84 点 +1.64% 钒产业指数 84.28 点 0.00% 钛矿综合指数 61.41 点 -，9月钢招定价坚挺",
+        "url": "https://www.cnfeol.com/guitie/",
+        "source": "铁合金在线"
+      },
+      {
+        "variety": "金属镁下游",
+        "title": "镁锭报价企稳，下游按单跟进，对75#硅铁消耗节奏稳健（沿用最近调研口径）",
+        "url": "https://thj.mysteel.com/",
+        "source": "我的钢铁网"
+      }
+    ]
+  }
+}

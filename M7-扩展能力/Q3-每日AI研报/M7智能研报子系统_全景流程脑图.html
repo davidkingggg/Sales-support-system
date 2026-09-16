@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M7 智能研报子系统 · 全景流程脑图 (V2.3)</title>
+<script src="https://registry.npmmirror.com/mermaid/10.9.1/files/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    securityLevel: 'loose',
+    flowchart: {
+      useMaxWidth: false,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+<style>
+  :root {
+    --primary: #1f5eff;
+    --primary-dark: #17306b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --text: #0f172a;
+    --sub: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px;
+  }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, #17306b, #1f5eff);
+    color: #fff;
+    padding: 28px 36px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(31, 94, 255, 0.15);
+  }
+  header h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  header .subtitle { font-size: 14px; opacity: 0.9; }
+  .rules-banner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .rule-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .rule-title { font-size: 12px; color: var(--sub); font-weight: 600; text-transform: uppercase; }
+  .rule-val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .diagram-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    overflow-x: auto;
+  }
+  .diagram-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .diagram-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+  .diagram-badge { background: #e0ecff; color: #1e40af; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+
+  .mermaid {
+    display: flex;
+    justify-content: center;
+    min-width: 980px;
+  }
+
+  .layers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .layer-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .layer-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .layer-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .layer-card li {
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .layer-card li b { color: var(--text); }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--sub);
+    padding: 16px 0;
+  }
+
+  @media (max-width: 900px) {
+    .rules-banner { grid-template-columns: 1fr 1fr; }
+    .layers-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>M7 智能研报子系统 · 全景详细流程脑图</h1>
+    <div class="subtitle">硅产业链每日 AI 研报固定子系统 ｜ 架构版本：V2.3 ｜ 纯本地非标数据库驱动 + 公开期货实时联动</div>
+  </header>
+
+  <div class="rules-banner">
+    <div class="rule-card" style="border-left-color: #10b981;">
+      <div class="rule-title">核心原则 ①</div>
+      <div class="rule-val">数据取新不取旧</div>
+    </div>
+    <div class="rule-card" style="border-left-color: #3b82f6;">
+      <div class="rule-title">核心原则 ②</div>
+      <div class="rule-val">取平台池内不取外</div>
+    </div>
+    <div class="rule-card" style="border-left-color: #ef4444;">
+      <div class="rule-title">核心红线 ③</div>
+      <div class="rule-val">市场中台不作信源</div>
+    </div>
+    <div class="rule-card" style="border-left-color: #8b5cf6;">
+      <div class="rule-title">存储铁律 ④</div>
+      <div class="rule-val">非标数据先入库后出报</div>
+    </div>
+  </div>
+
+  <section class="diagram-section">
+    <div class="diagram-header">
+      <div class="diagram-title">五大核心层级端到端业务流向脑图</div>
+      <span class="diagram-badge">Mermaid 实时矢量交互</span>
+    </div>
+
+    <div class="mermaid">
+    graph TD
+        classDef src fill:#e0ecff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+        classDef win fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e;
+        classDef db fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
+        classDef engine fill:#fae8ff,stroke:#a855f7,stroke-width:2px,color:#581c87;
+        classDef render fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;
+        classDef push fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#0f172a;
+
+        subgraph S1 ["【第一层：授权专业信源池（取池内不取外，剔除中台）】"]
+            BC["<b>百川盈孚 (Baiinfo)</b><br>• 金属硅441/421/553/3303产区现货+日评<br>• 有机硅DMC及30+全品类出厂价<br>• 针状焦/石油焦/石墨电极均价"]:::src
+            MY["<b>我的钢铁网 (Mysteel)</b><br>• 硅铁75#/72#六大产区现货与价格指数<br>• 工业硅806台矿热炉分省开工率(周频)<br>• 硅铁综合利用率/产量(月频)<br>• 兰炭神木小料/内蒙电石中料采购价"]:::src
+            SMM["<b>上海有色网 (SMM)</b><br>• 1#电解铜现货均价与升贴水<br>• ADC12铝合金全区域报价与进口CIF<br>• 锂电铜箔加工费(会员可见)"]:::src
+            FE["<b>铁合金在线 (CNFEOL)</b><br>• 硅铁/锰硅等合金现货深度行情<br>• 9月各主要钢厂钢招询盘与定价追踪"]:::src
+            QH["<b>奇货可查 (QHKCH)</b><br>• 广期所工业硅注册仓单序列<br>• 郑商所硅铁仓单与主力多空席位持仓"]:::src
+            SINA["<b>新浪期货官方公开盘口</b><br>• SI/SF/AL/CU/PS 实时盘口<br>• 昨结算/今收盘/持仓/成交量(即查即用)"]:::src
+        end
+
+        subgraph S2 ["【第二层：时效过滤与本地数据库（取新不取旧，入库核验）】"]
+            FILTER{"<b>时间窗口与防脏数据过滤</b><br>• 周二~周五: 昨收盘至今日早间最新数据<br>• 周一: 周五夜盘至周末全天全量数据<br>• 过滤历史过期数据与非池内数据"}:::win
+            DB[("<b>本地 SQLite 数据库</b><br><code>data/market_database.db</code><br>━━━━━━━━━━━━━━━━━━━━<br>• <b>tb_spot_prices</b>: 金属硅/硅铁/DMC多规格现货<br>• <b>tb_industry_indicators</b>: 开工率/兰炭/焦/电极<br>• <b>tb_industry_news</b>: 权威资讯与跳转URL<br>• <b>tb_daily_reports_archive</b>: 历史研报审计")]:::db
+            DB_MGR["<b>数据库管理控制台</b><br><code>db_manager.py</code><br>(--status, --dump, --init)"]:::db
+        end
+
+        subgraph S3 ["【第三层：核心计算与规则决策引擎 (core/engine.py)】"]
+            BASIS["<b>期现动态基差核算</b><br>• 工业硅基差: 百川现货9,430 - SI结算<br>• 硅铁基差: 宁夏75#现货6,100 - SF结算"]:::engine
+            MAP_DATA["<b>地图数据动态聚合与省份全称绑定</b><br>• 工业硅产区均价: 聚合新疆/滇/川/蒙/渝/华东<br>• 开工率: 提取分省指标(疆53%/滇20%/川20%/宁100%)<br>• 匹配GeoJSON法定全称，消除灰白与NaN"]:::engine
+            TREND_CADENCE["<b>原料真实频率时序采样</b><br>• 摒弃伪造日频点，按信源发布周期<br>• 兰炭/焦/电极按周度及调价节点采样(10期)"]:::engine
+            COST_MODEL["<b>生产成本水位计与利润测算</b><br>• 工业硅: 现金8400 | 完全9000~9600 | 现货9430<br>• 盘面现价8710处于安全边际(破完全成本下沿)"]:::engine
+            DECISION["<b>产销与套保规则决策推导</b><br>• 工业硅: 【阶段性挺价+顺势出货】(失效:破9300)<br>• 硅铁: 【随行就市，成本支撑不出低价】<br>• 期货套保: 【买入套保窗口开启】(安全边际290元)"]:::engine
+        end
+
+        subgraph S4 ["【第四层：增强版 V5.3 HTML 渲染引擎 (core/renderer.py)】"]
+            BRIEF["<b>★ 置顶高管30秒决策速读看板</b><br>红黄绿三态卡片，3秒掌握现货、硅铁与套保结论"]:::render
+            GAUGE["<b>工业硅生产成本与盘面价格水位计</b><br>直观标尺定位盘面与现金/完全成本/现货位置"]:::render
+            SPOTS_TABLE["<b>现货版面重构</b><br>4行核心牌号看板 + 17项全产区明细默认折叠"]:::render
+            MAPS["<b>高清交互热力地图</b><br>• 彻底关闭表面静态文字(无NaN)<br>• 鼠标悬浮展示高清富Tooltip(牌号区间/开工地位)"]:::render
+            SF_CHARTS["<b>硅铁4大深度图表(与工业硅100%同构)</b><br>①收盘持仓130日 ②期现基差60日 ③月度均价8月 ④仓单走势"]:::render
+            VARI_NEWS["<b>上下游各品种专属资讯与原文直达</b><br>• 工业硅上游: 兰炭/电极/石油焦/针状焦各自独立资讯+链接<br>• 工业硅下游: 多晶硅/DMC/ADC12/沪铝各自独立资讯+链接<br>• 硅铁上下游: 采购调价/电价/9月钢招/金属镁专属资讯+链接"]:::render
+        end
+
+        subgraph S5 ["【第五层：多维表格沉淀与钉钉智能分发】"]
+            HTML_REPORT["<b>全景 HTML 研报归档</b><br><code>reports/每日AI研报_YYYYMMDD.html</code><br><code>reports/daily_report_latest.html</code>"]:::push
+            DING_BASE[("<b>钉钉多维表格 (AI表格 Base)</b><br>唯一 REC 记录自动回写沉淀<br>(收盘/结算/基差/开工/策略/HTML链接)")]:::push
+            DING_CARD["<b>钉钉消息流 Markdown 早报卡片</b><br>200字核心结论直击高管桌面<br>• 销售管理层群 • 营销二部每日群<br>• 销售负责人 • 套保负责人"]:::push
+        end
+
+        BC & MY & SMM & FE & QH --> FILTER
+        FILTER --> DB
+        DB <--> DB_MGR
+        DB --> MAP_DATA & BASIS & TREND_CADENCE
+        SINA --> BASIS & SF_CHARTS
+        MAP_DATA & BASIS & TREND_CADENCE & COST_MODEL & DECISION --> BRIEF & GAUGE & SPOTS_TABLE & MAPS & SF_CHARTS & VARI_NEWS
+        BRIEF & GAUGE & SPOTS_TABLE & MAPS & SF_CHARTS & VARI_NEWS --> HTML_REPORT
+        HTML_REPORT --> DING_BASE
+        HTML_REPORT --> DING_CARD
+    </div>
+  </section>
+
+  <div class="layers-grid">
+    <div class="layer-card">
+      <h3>① 信源池与时间窗口层</h3>
+      <ul>
+        <li><b>信源范围</b>：百川盈孚、我的钢铁网、上海有色网、铁合金在线、奇货可查、新浪期货官方公开盘口。</li>
+        <li><b>剔除中台</b>：彻底取消中台平台作为信源，全量数据严格指向 5 大专业池。</li>
+        <li><b>时间窗口</b>：周二至周五取昨收至今日早间最新数据；周一取周五夜盘至周末全天全量数据。</li>
+      </ul>
+    </div>
+
+    <div class="layer-card">
+      <h3>② 本地 SQLite 数据库层</h3>
+      <ul>
+        <li><b>数据库路径</b>：<code>data/market_database.db</code></li>
+        <li><b>四张核心表</b>：<code>tb_spot_prices</code>（非标现货报价）、<code>tb_industry_indicators</code>（分省开工率与原燃料成本）、<code>tb_industry_news</code>（带跳转 URL 的权威要闻）、<code>tb_daily_reports_archive</code>（历史归档）。</li>
+        <li><b>动态映射</b>：提供 <code>get_si_regional_map_data()</code>、<code>get_si_op_rate_map_data()</code>、<code>get_sf_spot_map_data()</code> 自动聚合产区均价并与 GeoJSON 省份法定全称 100% 绑定。</li>
+      </ul>
+    </div>
+
+    <div class="layer-card">
+      <h3>③ 核心计算与推导引擎层</h3>
+      <ul>
+        <li><b>期现基差</b>：动态核算工业硅主力基差（+720 升水）与硅铁主力基差（+134）。</li>
+        <li><b>真实更新频率</b>：摒弃虚构的 60 个日频点，原料走势按周度及调价通告节点采样（共 10 期阶梯呈现）。</li>
+        <li><b>成本标尺</b>：直观定位现金成本 8400、完全成本 9000~9600 与盘面现价 8710 的安全边际。</li>
+        <li><b>确定性三态</b>：每一条推导结论严格标注【事实】、【推断】或【存疑】。</li>
+      </ul>
+    </div>
+
+    <div class="layer-card">
+      <h3>④ 模板渲染与多端分发层</h3>
+      <ul>
+        <li><b>置顶看板</b>：30秒高管决策速读，打开页面 3 秒掌握工业硅挺价、硅铁随行、套保买入窗口。</li>
+        <li><b>版面重构</b>：现货改为 4 行精简看板，17 项全产区明细默认折叠；地图彻底关闭表面静态文字，改用高清富 Tooltip 悬浮卡片。</li>
+        <li><b>硅铁对齐</b>：收盘持仓、期现基差60日、月度区间8月、仓单走势 4 图与工业硅 100% 同构。</li>
+        <li><b>专属资讯</b>：上下游各具体品种（兰炭/电极/石油焦/针状焦/多晶硅/DMC/ADC12/钢招/镁）配齐独立资讯与原文跳转。</li>
+        <li><b>沉淀与推送</b>：钉钉多维表格 Base 自动入库，200字 Markdown 卡片精准推送到管理群和负责人。</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    M7 智能研报子系统 · 架构与工作流全景脑图 · 生成时间：2026-09-02 · 内部技术与业务资产
+  </footer>
+
+</div>
+</body>
+</html>

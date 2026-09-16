@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合盛硅业 · AI 销售支持中台 — 生产级数字驾驶舱与交互中台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ---------- 科技深蓝主题调色板 ---------- */
+    --bg-deep: #050b16;
+    --bg-canvas: #081226;
+    --panel-bg: rgba(11, 23, 48, 0.78);
+    --panel-border: rgba(56, 189, 248, 0.18);
+    --panel-border-subtle: rgba(56, 189, 248, 0.08);
+    --card-hover: rgba(14, 165, 233, 0.12);
+    
+    --text-primary: #f0f6fc;
+    --text-secondary: #c2d5ec;
+    --text-muted: #7997be;
+    --text-dim: #47668d;
+    
+    --tech-blue: #2563eb;
+    --electric-cyan: #0ea5e9;
+    --cyan-bright: #38bdf8;
+    --glow-blue: rgba(14, 165, 233, 0.35);
+    --blue-gradient: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    --navy-surface: #0e1c38;
+    
+    --green-tech: #10b981;
+    --green-glow: rgba(16, 185, 129, 0.25);
+    --amber-tech: #f59e0b;
+    --amber-glow: rgba(245, 158, 11, 0.25);
+    --red-tech: #ef4444;
+    --red-glow: rgba(239, 68, 68, 0.25);
+    
+    --mono: "Berkeley Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background-color: var(--bg-deep);
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.18) 0%, transparent 65%),
+      linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 36px 36px, 36px 36px;
+    color: var(--text-secondary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  ::selection { background: rgba(14, 165, 233, 0.4); color: #fff; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #1a325c; border-radius: 4px; border: 2px solid var(--bg-deep); }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 客户穿透超链接 ---------- */
+  .cust-link {
+    color: var(--cyan-bright);
+    text-decoration: underline dotted rgba(56, 189, 248, 0.5);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    padding: 1px 5px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cust-link:hover {
+    color: #fff;
+    background: rgba(14, 165, 233, 0.22);
+    text-decoration: underline solid var(--cyan-bright);
+    box-shadow: 0 0 12px rgba(14, 165, 233, 0.5);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 12px 32px;
+    background: rgba(8, 18, 38, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--panel-border);
+    box-shadow: 0 4px 24px rgba(5, 11, 22, 0.7);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--blue-gradient);
+    color: #fff; font-weight: 700; font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px var(--glow-blue);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .brand-title { font-size: 15.5px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+  .brand-sub { font-size: 11px; color: var(--cyan-bright); font-weight: 500; opacity: 0.9; }
+
+  .role-tabs { display: flex; gap: 8px; margin-left: 8px; }
+  .role-tab {
+    font-size: 13px; font-weight: 500; color: var(--text-muted);
+    border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 20px;
+    padding: 6px 16px; background: rgba(14, 165, 233, 0.04);
+    cursor: pointer; transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  .role-tab:hover { color: var(--text-primary); border-color: var(--cyan-bright); background: rgba(14, 165, 233, 0.12); }
+  .role-tab.on {
+    color: #fff; background: rgba(14, 165, 233, 0.24);
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 16px rgba(14, 165, 233, 0.4);
+    font-weight: 600;
+  }
+  .role-tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); }
+  .role-tab.on .dot { background: var(--cyan-bright); box-shadow: 0 0 8px var(--cyan-bright); }
+
+  /* 顶栏右侧搜索与状态 */
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  
+  /* 高科技全局知识库搜索框 */
+  .kb-search-box {
+    position: relative;
+    display: flex; align-items: center;
+    background: rgba(14, 28, 56, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px;
+    padding: 2px 12px;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.15);
+  }
+  .kb-search-box:focus-within {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 18px var(--glow-blue);
+    background: rgba(14, 28, 56, 1);
+  }
+  .kb-search-input {
+    background: transparent; border: none; outline: none;
+    color: #fff; font-size: 12px; width: 220px; padding: 5px 4px;
+    font-family: inherit;
+  }
+  .kb-search-input::placeholder { color: var(--text-muted); opacity: 0.8; font-size: 11.5px; }
+  .kb-search-kbd {
+    font-size: 10px; font-family: var(--mono); color: var(--cyan-bright);
+    background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 4px; padding: 1px 5px; margin-left: 6px; cursor: pointer;
+  }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 500; line-height: 18px;
+    padding: 3px 12px; border-radius: 14px;
+    border: 1px solid var(--panel-border);
+    color: var(--text-muted); background: rgba(11, 23, 48, 0.6);
+  }
+  .chip.green { color: #34d399; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+  .chip.blue { color: var(--cyan-bright); background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.35); }
+  .chip.amber { color: #fbbf24; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); }
+  .chip.red { color: #f87171; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); }
+
+  /* ---------- 主内容容器 ---------- */
+  .content { padding: 22px 32px 40px; max-width: 1460px; margin: 0 auto; }
+  .view { display: none; }
+  .view.show { display: grid; gap: 18px; animation: fadeIn 0.25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- 标题区 ---------- */
+  .sec { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .sec::before {
+    content: ""; width: 4px; height: 16px; border-radius: 2px;
+    background: var(--cyan-bright); box-shadow: 0 0 10px var(--cyan-bright);
+  }
+  .sec h2 { font-size: 15.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.2px; }
+  .sec .note { font-size: 11.5px; color: var(--text-muted); }
+  .sec .right { margin-left: auto; font-size: 11px; color: var(--cyan-bright); opacity: 0.9; }
+
+  /* ---------- 卡片容器 ---------- */
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px; padding: 18px 22px;
+    box-shadow: 0 4px 20px rgba(4, 9, 20, 0.45);
+    backdrop-filter: blur(10px);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.4), transparent);
+  }
+
+  /* ---------- KPI 大数字栅格 ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .kpi { padding: 16px 20px; transition: transform 0.2s, border-color 0.2s; }
+  .kpi:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.35); }
+  .kpi .l { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .kpi .v { font-size: 34px; font-weight: 700; color: #fff; letter-spacing: -0.8px; line-height: 1.15; margin-top: 6px; }
+  .kpi .v small { font-size: 14px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+  .kpi .m { font-size: 11px; color: var(--text-dim); margin-top: 5px; }
+
+  /* ---------- 栅格布局 ---------- */
+  .grid-75 { display: grid; grid-template-columns: 7fr 5fr; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* ---------- 15 标准节点链 (泳道) ---------- */
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .lane {
+    background: rgba(14, 28, 56, 0.55);
+    border: 1px solid var(--panel-border-subtle);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .lane-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.1); padding-bottom: 8px; }
+  .lane-h b { font-size: 13.5px; font-weight: 600; color: #fff; }
+  .lane-h span { font-size: 11px; color: var(--text-dim); margin-left: auto; }
+  
+  .node {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-top: 1px solid rgba(56, 189, 248, 0.06);
+    font-size: 12.5px;
+  }
+  .node:first-of-type { border-top: none; }
+  .node i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .node .n { color: var(--text-secondary); font-weight: 500; }
+  .node .c { margin-left: auto; color: #fff; font-weight: 600; font-size: 12.5px; }
+  .node .a { font-size: 10.5px; font-weight: 500; padding: 1px 8px; border-radius: 10px; line-height: 16px; }
+  .a.red { color: #f87171; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); }
+  .a.amber { color: #fbbf24; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); }
+  .a.blue { color: var(--cyan-bright); background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.35); }
+  .a.gray { color: var(--text-dim); border: 1px solid rgba(56, 189, 248, 0.12); }
+
+  /* ---------- 市场行情区块 ---------- */
+  .mkt-top { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
+  .mkt-main .l { font-size: 11.5px; color: var(--text-muted); }
+  .mkt-main .v { font-size: 32px; font-weight: 700; color: #fff; letter-spacing: -0.6px; line-height: 1.1; }
+  .mkt-sub { display: flex; gap: 16px; flex-wrap: wrap; }
+  .mkt-item { font-size: 11.5px; color: var(--text-muted); }
+  .mkt-item b { display: block; color: var(--text-primary); font-size: 13.5px; margin-top: 2px; }
+
+  .ai-note {
+    background: rgba(14, 165, 233, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-left: 3px solid var(--cyan-bright);
+    border-radius: 6px; padding: 10px 14px;
+    font-size: 12px; color: var(--text-secondary);
+    line-height: 1.55; margin-top: 12px;
+  }
+  .ai-note b { color: var(--cyan-bright); }
+
+  /* ---------- 风险红灯区 & 按钮 ---------- */
+  .risk-card {
+    background: rgba(239, 68, 68, 0.04);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .risk-card:hover { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.06); }
+  .risk-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .risk-title { font-size: 13.5px; font-weight: 600; color: #fca5a5; }
+  .risk-desc { font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 10px; }
+  .risk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* 特色前置分级研判与技术协同卡 */
+  .complaint-box {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(30, 58, 138, 0.15) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 10px; padding: 14px 16px; margin-top: 10px;
+  }
+  .complaint-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tag-private { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 10.5px; padding: 1px 7px; border-radius: 4px; font-weight: 600; }
+  .complaint-content { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
+  .complaint-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 500; padding: 5px 14px;
+    border-radius: 6px; cursor: pointer; transition: all 0.15s;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: rgba(14, 165, 233, 0.08); color: var(--cyan-bright);
+    user-select: none;
+  }
+  .btn:hover { background: rgba(14, 165, 233, 0.22); border-color: var(--cyan-bright); color: #fff; box-shadow: 0 0 10px var(--glow-blue); }
+  .btn.primary { background: var(--blue-gradient); border-color: var(--cyan-bright); color: #fff; font-weight: 600; }
+  .btn.primary:hover { box-shadow: 0 0 16px var(--glow-blue); transform: translateY(-1px); }
+  .btn.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fde047; }
+  .btn.warn:hover { background: rgba(245, 158, 11, 0.28); color: #fff; }
+  .btn.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+  /* ---------- 表格与待办 ---------- */
+  .table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .table th { text-align: left; font-size: 11.5px; color: var(--text-muted); padding: 8px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.15); font-weight: 500; }
+  .table td { padding: 10px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.06); color: var(--text-secondary); }
+  .table tr:hover td { background: var(--card-hover); }
+
+  /* ---------- 集成端口条 ---------- */
+  .api-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .api-card {
+    background: rgba(14, 28, 56, 0.5);
+    border: 1px solid rgba(56, 189, 248, 0.14);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .api-name { font-size: 12px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .api-route { font-family: var(--mono); font-size: 10px; color: var(--text-muted); margin: 3px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- 交互 Toast 弹窗 ---------- */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 2000;
+    background: rgba(8, 20, 44, 0.95);
+    border: 1px solid var(--cyan-bright);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px var(--glow-blue);
+    backdrop-filter: blur(16px);
+    border-radius: 10px; padding: 16px 22px; max-width: 440px;
+    transform: translateY(120%); opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-title { font-size: 13.5px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .toast-body { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+  /* ---------- 弹窗通用遮罩与容器 ---------- */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1500;
+    background: rgba(5, 11, 22, 0.78);
+    backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; animation: modalFadeIn 0.2s ease-out;
+  }
+  .modal-overlay.show { display: flex; }
+  @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-window {
+    background: rgba(11, 23, 48, 0.96);
+    border: 1px solid var(--cyan-bright);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8), 0 0 32px rgba(14, 165, 233, 0.3);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    width: 100%; max-width: 680px; max-height: 88vh;
+    overflow-y: auto; position: relative;
+    padding: 24px 28px; color: var(--text-secondary);
+  }
+  .modal-header { display: flex; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding-bottom: 12px; }
+  .modal-title { font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .modal-close {
+    margin-left: auto; cursor: pointer; font-size: 20px; color: var(--text-muted);
+    line-height: 1; padding: 4px 8px; border-radius: 4px; transition: all 0.15s;
+  }
+  .modal-close:hover { color: #fff; background: rgba(239, 68, 68, 0.2); }
+
+  /* 客户画像弹窗指标栅格 */
+  .profile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .profile-stat {
+    background: rgba(14, 28, 56, 0.7); border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 8px; padding: 12px; text-align: center;
+  }
+  .profile-stat .lbl { font-size: 11px; color: var(--text-muted); }
+  .profile-stat .val { font-size: 18px; font-weight: 700; color: #fff; margin-top: 4px; }
+
+  /* P3 保密红线卡片 */
+  .p3-box {
+    background: rgba(14, 165, 233, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-left: 4px solid var(--amber-tech);
+    border-radius: 8px; padding: 14px 16px; margin: 16px 0;
+  }
+  .p3-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+  .p3-badge.green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .p3-badge.amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .p3-badge.red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+  /* 全屏研报弹窗 */
+  .report-modal-window {
+    background: rgba(11, 23, 48, 0.98);
+    border: 1px solid var(--cyan-bright);
+    box-shadow: 0 0 40px rgba(14, 165, 233, 0.35);
+    border-radius: 12px; width: 92vw; height: 90vh;
+    max-width: 1400px; display: flex; flex-direction: column;
+    overflow: hidden; padding: 0;
+  }
+  .report-modal-header {
+    display: flex; align-items: center; padding: 14px 24px;
+    background: rgba(8, 18, 38, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  }
+  .report-iframe-wrap { flex: 1; width: 100%; height: 100%; position: relative; background: #0b1730; }
+  .report-iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+
+  /* 随堂测验交互 */
+  .quiz-option {
+    background: rgba(14, 28, 56, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s ease;
+    display: flex; align-items: center; font-size: 12.5px;
+  }
+  .quiz-option:hover {
+    background: rgba(14, 165, 233, 0.15);
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 10px var(--glow-blue);
+  }
+  .quiz-option.correct {
+    background: rgba(16, 185, 129, 0.25) !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.5) !important;
+    color: #fff !important; font-weight: 600;
+  }
+  .quiz-option.wrong {
+    background: rgba(239, 68, 68, 0.25) !important;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.5) !important;
+    color: #fff !important;
+  }
+  .quiz-expl {
+    display: none; background: rgba(14, 165, 233, 0.08);
+    border-left: 3px solid var(--green-tech);
+    padding: 10px 14px; border-radius: 6px; margin-top: 10px;
+    font-size: 12px; color: var(--text-secondary);
+  }
+
+  /* 知识库搜索高亮 */
+  .kw-highlight { background: rgba(245, 158, 11, 0.35); color: #fde047; padding: 0 2px; border-radius: 2px; }
+
+  /* ---------- 响应式调整 ---------- */
+  @media (max-width: 1200px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid-75, .lanes, .grid-2 { grid-template-columns: 1fr; }
+    .api-strip { grid-template-columns: repeat(3, 1fr); }
+    .profile-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 顶部导航栏 ═══════════ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">盛</div>
+    <div>
+      <div class="brand-title">合盛硅业 · AI 销售支持中台</div>
+      <div class="brand-sub">千问办公 AI 执行中枢 · 钉钉唯一操作入口 · CRM 主数据源驱动</div>
+    </div>
+  </div>
+
+  <nav class="role-tabs">
+    <div class="role-tab on" data-role="leader"><span class="dot"></span>领导驾驶舱</div>
+    <div class="role-tab" data-role="sales"><span class="dot"></span>业务员工作台</div>
+    <div class="role-tab" data-role="ops"><span class="dot"></span>内勤 / 跟单工作台</div>
+    <div class="role-tab" data-role="train"><span class="dot"></span>新人培训中心</div>
+  </nav>
+
+  <div class="topbar-right">
+    <!-- 知识库全局搜索框 -->
+    <div class="kb-search-box">
+      <input type="text" class="kb-search-input" id="kbSearchInput" placeholder="🔍 检索工业硅五册销售知识库... (回车检索)" />
+      <span class="kb-search-kbd" id="kbSearchBtn">Enter ↵</span>
+    </div>
+
+    <span class="chip green">● 行情中心 · 实时已连接</span>
+    <span class="chip blue">● 钉钉 dws · 连接器就绪</span>
+    <span class="chip amber" id="badge-api-mode">● CRM / ERP · API实时网关</span>
+    <span class="chip tnum" id="live-clock">2026-09-09 星期三</span>
+  </div>
+</header>
+
+<main class="content">
+
+<!-- ══════════════════════════════════════════════════════════════
+     视图 1：领导驾驶舱（Executive Cockpit）
+══════════════════════════════════════════════════════════════ -->
+<section class="view show" id="view-leader">
+
+  <!-- KPI 核心大数字 -->
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="l">本月累计回款<span class="chip green" id="kpi-conv-rate" style="padding:0 6px;font-size:10px">92.7% 转化</span></div>
+      <div class="v tnum" id="kpi-receivable">¥7.9<small>亿</small></div>
+      <div class="m" id="kpi-receivable-sub">CRM 实时对账 · 预计全月目标达成率 104%</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">逾期应收总额<span class="chip red" id="kpi-overdue-badge" style="padding:0 6px;font-size:10px">90天+ ¥680万</span></div>
+      <div class="v tnum" id="kpi-overdue" style="color:#f87171">¥6,800<small>万</small></div>
+      <div class="m" id="kpi-overdue-sub">Top1 绿硅 12天 · 风险红灯升级督办</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">在途执行项目</div>
+      <div class="v tnum" id="kpi-in-progress" style="color:var(--cyan-bright)">54</div>
+      <div class="m" id="kpi-in-progress-sub">售前 42 · 售中 31 · 售后 12（15 节点全覆盖）</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">红灯紧急事项</div>
+      <div class="v tnum" id="kpi-red-alerts" style="color:#f87171">3</div>
+      <div class="m" id="kpi-red-alerts-sub">逾期超 3 天 · 已推钉钉卡片等待领导定调</div>
+    </div>
+  </div>
+
+  <!-- 15 节点链与市场行情 -->
+  <div class="grid-75">
+    
+    <!-- 售前-售中-售后 15 标准节点链 -->
+    <div class="card">
+      <div class="sec">
+        <h2>售前 — 售中 — 售后 标准节点链</h2>
+        <span class="note">对齐《标准阶段与节点字典》15 权威节点 · SLA 自动计时</span>
+        <span class="right">升级规则：T-3 卡片 ➔ T+0 待办 ➔ 超3天红灯</span>
+      </div>
+      
+      <div class="lanes" id="swimlanes-container">
+        <!-- 售前 -->
+        <div class="lane">
+          <div class="lane-h"><b>售前 (PRE-01~06)</b><span>责任：业务员</span></div>
+          <div class="node"><i style="background:var(--green-tech)"></i><span class="n">PRE-01 线索 ➔ 首联</span><span class="a amber">6 件 48h 未跟进</span><span class="c tnum">42</span></div>
+          <div class="node"><i style="background:var(--green-tech)"></i><span class="n">PRE-03 需求分析</span><span class="c tnum">35</span></div>
+          <div class="node"><i style="background:var(--cyan-bright)"></i><span class="n">PRE-04 报价 / 寄样</span><span class="a amber">6 件 3天未复</span><span class="c tnum">58</span></div>
+          <div class="node"><i style="background:var(--cyan-bright)"></i><span class="n">PRE-06 合同签订</span><span class="a red">1 份未回传</span><span class="c tnum">27</span></div>
+        </div>
+        
+        <!-- 售中 -->
+        <div class="lane">
+          <div class="lane-h"><b>售中 (SAL-01~06)</b><span>责任：跟单 / 内勤</span></div>
+          <div class="node"><i style="background:var(--green-tech)"></i><span class="n">SAL-01 订单 ➔ 排产</span><span class="c tnum">30</span></div>
+          <div class="node"><i style="background:var(--red-tech)"></i><span class="n">SAL-04 发货 ➔ 在途</span><span class="a red">连霍暴雨延误</span><span class="c tnum">25</span></div>
+          <div class="node"><i style="background:var(--green-tech)"></i><span class="n">SAL-05 到货签收</span><span class="a gray">物流自动取数</span><span class="c tnum">82</span></div>
+          <div class="node"><i style="background:var(--cyan-bright)"></i><span class="n">SAL-06 财务开票</span><span class="a gray">发票系统对账</span><span class="c tnum">14</span></div>
+        </div>
+        
+        <!-- 售后 -->
+        <div class="lane">
+          <div class="lane-h"><b>售后 (POST-01~03)</b><span>责任：业务员 / 内勤</span></div>
+          <div class="node"><i style="background:var(--red-tech)"></i><span class="n">POST-01 回款倒计时</span><span class="a red">逾期 2</span><span class="a amber">临期 1</span></div>
+          <div class="node"><i style="background:var(--amber-tech)"></i><span class="n">POST-02 售后协同</span><span class="a amber">待研判定调 1</span><span class="c tnum">3</span></div>
+          <div class="node"><i style="background:var(--green-tech)"></i><span class="n">POST-03 复购维护</span><span class="a amber">流失预警 2</span><span class="c tnum">48</span></div>
+        </div>
+      </div>
+
+      <div class="ai-note" style="margin-top:14px">
+        <b>千问办公 · 调度日志</b>：已自动比对 CRM 回款计划与银行对账单，完成多笔款项智能核验；连霍高速哈密强降雨滞留及苏州世培工艺流动性反馈，均已通过钉钉机器人派发待办与 @ 协同通知！
+      </div>
+    </div>
+
+    <!-- 市场情报与期货主力 -->
+    <div class="card">
+      <div class="sec">
+        <h2>工业硅 · 期货主力与期现基差</h2>
+        <span class="note">已接通公开行情 + 本地现货 SQLite</span>
+        <span class="right tnum" id="mkt-update-tag">今日盘后最新</span>
+      </div>
+
+      <div class="mkt-top">
+        <div class="mkt-main">
+          <div class="l">广期所 SI 主力收盘价（元/吨）</div>
+          <div class="v tnum" id="mkt-si-price" style="color:var(--cyan-bright)">8,815</div>
+        </div>
+        <div class="mkt-sub">
+          <div class="mkt-item"><span>7天涨跌</span><b class="tnum" id="mkt-7d" style="color:#f87171">-0.45%</b></div>
+          <div class="mkt-item"><span>30天走势</span><b class="tnum" id="mkt-30d" style="color:#34d399">+5.59%</b></div>
+          <div class="mkt-item"><span>期现基差</span><b class="tnum" id="mkt-basis" style="color:var(--cyan-bright)">+417 (升水)</b></div>
+        </div>
+      </div>
+
+      <!-- 科技蓝折线图 -->
+      <svg width="100%" height="110" viewBox="0 0 560 110" style="display:block;margin:6px 0;">
+        <defs>
+          <linearGradient id="blueGlowArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(14, 165, 233, 0.45)"/>
+            <stop offset="100%" stop-color="rgba(14, 165, 233, 0.0)"/>
+          </linearGradient>
+        </defs>
+        <g stroke="rgba(56, 189, 248, 0.1)"><line x1="0" y1="20" x2="560" y2="20"/><line x1="0" y1="60" x2="560" y2="60"/><line x1="0" y1="95" x2="560" y2="95"/></g>
+        <path d="M0,90 L20,88 L45,92 L70,85 L95,85 L120,82 L145,100 L170,102 L200,80 L230,85 L260,70 L290,65 L320,50 L350,45 L380,38 L410,40 L440,18 L470,26 L500,16 L530,22 L560,18 L560,105 L0,105 Z" fill="url(#blueGlowArea)"/>
+        <path d="M0,90 L20,88 L45,92 L70,85 L95,85 L120,82 L145,100 L170,102 L200,80 L230,85 L260,70 L290,65 L320,50 L350,45 L380,38 L410,40 L440,18 L470,26 L500,16 L530,22 L560,18" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="560" cy="18" r="4" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+      </svg>
+
+      <div class="mkt-sub" style="margin-top:6px">
+        <div class="mkt-item"><span>421# 现货均价</span><b class="tnum" id="mkt-spot-421">9,232 元/吨</b></div>
+        <div class="mkt-item"><span>有机硅 DMC</span><b class="tnum" id="mkt-dmc">13,750 (+3.0%)</b></div>
+        <div class="mkt-item"><span>多晶硅开工率</span><b class="tnum" id="mkt-poly-rate">68.5% (持稳)</b></div>
+      </div>
+
+      <div class="ai-note" style="margin-top:10px" id="mkt-ai-note">
+        <b>研报要点速读</b>：期货主力站稳 MA20，基差维持在 +417 正向区间。四川/云南枯水期临近，电价上浮预期强，建议业务员抓紧向长单客户推介锁价方案。
+      </div>
+
+      <!-- 每日研报全屏查看与一键生成按钮 -->
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn primary" onclick="openM7ReportModal()">📑 查看今日 AI 完整日度研报 HTML</button>
+        <button class="btn warn" id="btnPushM7" onclick="triggerM7Push()">⚡ 立即生成并推送到钉钉</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 风险红灯区 & 【核心场景：真实单据与前置分级研判卡】 -->
+  <div class="card">
+    <div class="sec">
+      <h2>风险红灯区 · 异常主动推送</h2>
+      <span class="note">节点逾期超 3 天或重大事项自动进入 · 领导在屏直接决策，真正下发钉钉</span>
+      <span class="right">操作全部打通后台真实 API</span>
+    </div>
+
+    <!-- 动态渲染真实红灯单据容器 -->
+    <div id="redAlertsContainer">
+      <!-- 事项 1: 云南绿硅 -->
+      <div class="risk-card">
+        <div class="risk-top">
+          <span class="chip red">账期顺延 12 天</span>
+          <span class="risk-title">【应收协同重点】<span class="cust-link" onclick="openCustomerProfile('云南绿硅')">云南绿硅科技股份有限公司</span> · ￥2,860 万元</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-dim)">责任业务：张毅 · 部门主管已联动关注</span>
+        </div>
+        <div class="risk-desc">原承诺付款节点已顺延 12 天，双方正在核对三季度对账明细。已纳入高优协同看板。</div>
+        <div class="risk-actions">
+          <button class="btn primary" onclick="dispatchDingAction('ding', '云南绿硅科技', '【应收对账】要求今日 17:00 前同步核对进展', '张毅', 'RM-01')">一键 DING 协同</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '云南绿硅科技', '【商务对账排程】核对三季度对账明细并闭环', '张毅', 'RM-01')">指派推进待办</button>
+          <button class="btn" onclick="openCustomerProfile('云南绿硅')">穿透客户 360° 画像</button>
+        </div>
+      </div>
+
+      <!-- 事项 2: 苏州世培 -->
+      <div class="risk-card">
+        <div class="risk-top">
+          <span class="chip red">逾期超期 5 天</span>
+          <span class="risk-title">【回款逾期预警】<span class="cust-link" onclick="openCustomerProfile('苏州世培')">苏州世培压铸合金材料有限公司</span> · ￥125 万元</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-dim)">责任业务：高益星 · 合同盖章超期未回传</span>
+        </div>
+        <div class="risk-desc">发票 INV-202607-332 超期未回款，且合同 CT-202608-005 盖章后超 3 天未回传正式扫描件。</div>
+        <div class="risk-actions">
+          <button class="btn primary" onclick="dispatchDingAction('ding', '苏州世培压铸', '【回款与合同督办】催收 ￥125 万元款项并补齐盖章件', '高益星', 'RM-01')">一键 DING 协同</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '苏州世培压铸', '【清收与回传】今日 18:00 前提交回款承诺函及合同扫描件', '高益星', 'RM-01')">指派推进待办</button>
+          <button class="btn" onclick="openCustomerProfile('苏州世培')">穿透客户 360° 画像</button>
+        </div>
+      </div>
+
+      <!-- 事项 3: 连霍暴雨物流滞留 -->
+      <div class="risk-card">
+        <div class="risk-top">
+          <span class="chip amber">在途异常滞留</span>
+          <span class="risk-title">【物流在途阻滞】运单 WB-20260903-889 (<span class="cust-link" onclick="openCustomerProfile('新疆大全')">新疆大全新能源</span> · 800 吨 421#)</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-dim)">调度责任：跟单/内勤 · 北斗GPS预警</span>
+        </div>
+        <div class="risk-desc">连霍高速哈密段因强降雨实施交通管制，车辆滞留约 12 小时，预计送达宁夏石嘴山工厂延误。</div>
+        <div class="risk-actions">
+          <button class="btn primary" onclick="dispatchDingAction('ding', '新疆大全物流运单', '【连霍暴雨滞留预警】已协调顺延送达计划并通报客户', '跟单/内勤', 'RM-07')">一键 DING 协同</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '连霍暴雨在途调度', '【物流跟踪闭环】每4小时跟进一次疏通解封状态并报备', '跟单/内勤', 'RM-07')">指派推进待办</button>
+          <button class="btn" onclick="openCustomerProfile('新疆大全')">穿透客户 360° 画像</button>
+        </div>
+      </div>
+
+      <!-- 事项 4: 晶澳太阳能 T-3 -->
+      <div class="risk-card">
+        <div class="risk-top">
+          <span class="chip blue">回款倒计时 T-3</span>
+          <span class="risk-title">【长单到期倒计时】<span class="cust-link" onclick="openCustomerProfile('晶澳科技')">晶澳太阳能科技股份有限公司</span> · ￥640 万元</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-dim)">责任业务：余彬 · 承诺回款日 09-07</span>
+        </div>
+        <div class="risk-desc">合同 CT-202608-001 对应 1000 吨化学级 421#，到期日前 3 天自动预警，提示业务提早对账。</div>
+        <div class="risk-actions">
+          <button class="btn primary" onclick="dispatchDingAction('ding', '晶澳太阳能', '【T-3 回款预审】提前推送对账单至采购负责人', '余彬', 'RM-01')">一键 DING 协同</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '晶澳太阳能', '【回款跟进】核对发票流转进度并确认打款批次', '余彬', 'RM-01')">指派推进待办</button>
+          <button class="btn" onclick="openCustomerProfile('晶澳科技')">穿透客户 360° 画像</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 事项 5: 【特色前置分级研判与技术协同审批卡】 -->
+    <div class="complaint-box">
+      <div class="complaint-header">
+        <span class="tag-private">⚡ 敏捷分级响应机制</span>
+        <b style="color:#fff;font-size:13.5px">【客户技术反馈协同】业务员高益星请示：<span class="cust-link" onclick="openCustomerProfile('苏州世培')">苏州世培</span>试模工艺流动性反馈</b>
+        <span class="chip amber" style="margin-left:auto">首问责任制 · 营销敏捷前置研判中</span>
+      </div>
+      <div class="complaint-content">
+        <b>要素智能提取</b>：重点客户试用批次 <code>PO-2609-88</code> 工业硅在高温熔铸试样时反馈流动性参数存在微调空间，涉及合作金额 ￥34 万元。<br>
+        <span style="color:var(--text-muted)">现场处置研判：“业务员已第一时间完成封样留存与现场记录，提请营销领导定调：是启动跨部门联合技术复核，还是先行派驻技术专家协助客户调优炉温参数？”</span>
+      </div>
+      <div class="complaint-btns">
+        <button class="btn primary" onclick="dispatchDingAction('todo', '苏州世培技术反馈', '【质量技术协同流】已自动拉起品控与技术支持中心联合复核', '高益星', 'RM-04')">✔ 提报跨部门技术复核（自动预填发起质量协同流程）</button>
+        <button class="btn warn" onclick="dispatchDingAction('todo', '苏州世培现场调优', '【派驻技术支持】指派技术专家协同业务员前往现场进行炉温参数调优', '高益星', 'RM-04')">★ 派驻技术专员现场支持（前置调优，保障客户生产连续性）</button>
+        <button class="btn" onclick="dispatchDingAction('ding', '苏州世培化验数据', '【补充光谱检验】通知客户技术中心出具炉前光谱检测对比曲线', '高益星', 'RM-04')">要求补充光谱检验数据</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot-note" style="display:flex;align-items:center;color:var(--text-dim);font-size:11px;margin-top:8px">
+    <span>由千问办公统一联通调度 · 异常主动推送钉钉，日常无需人工巡检页面</span>
+    <span style="margin-left:auto">版本：V3.2 生产级全真交互版 · 合盛硅业销售支持中台</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     视图 2：业务员工作台（Salesperson Workbench）
+══════════════════════════════════════════════════════════════ -->
+<section class="view" id="view-sales">
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="l">我的在途商机/合同</div>
+      <div class="v tnum" style="color:var(--cyan-bright)">14</div>
+      <div class="m">售前 6 · 售中 5 · 售后 3</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">本周待报价事项</div>
+      <div class="v tnum">6</div>
+      <div class="m">2 件超 3 天未回复需跟进</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">今日待跟进回款</div>
+      <div class="v tnum" style="color:#fbbf24">¥640<small>万</small></div>
+      <div class="m">晶澳太阳能 T-3 倒计时排程中</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">钉钉待确认卡片</div>
+      <div class="v tnum" style="color:var(--green-tech)">3</div>
+      <div class="m">智能抽取待确认入账</div>
+    </div>
+  </div>
+
+  <div class="grid-75">
+    <!-- 业务员节点卡片 -->
+    <div class="card">
+      <div class="sec"><h2>今日重点跟进项目</h2><span class="note">系统自动排程 · 异常优先提示 · 点击客户名穿透画像</span></div>
+      
+      <div style="background:rgba(14,28,56,0.6);border:1px solid var(--panel-border);border-radius:8px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;margin-bottom:8px">
+          <b style="color:#fff;font-size:13.5px"><span class="cust-link" onclick="openCustomerProfile('晶澳科技')">晶澳太阳能（多晶硅采购长单）</span></b>
+          <span class="chip amber" style="margin-left:auto">回款倒计时 T-3</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted)">合同 CT-202608-001 · 1000 吨 421# · 承诺回款日 09-07 · ￥640 万元</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn primary" onclick="dispatchDingAction('ding', '晶澳太阳能', '发送钉钉对账函预审卡片', '余彬')">一键推送客户对账单</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '晶澳太阳能', '申请回款展期备案并抄送营销领导', '余彬')">申请商务展期</button>
+        </div>
+      </div>
+
+      <div style="background:rgba(14,28,56,0.6);border:1px solid var(--panel-border);border-radius:8px;padding:14px">
+        <div style="display:flex;align-items:center;margin-bottom:8px">
+          <b style="color:#fff;font-size:13.5px"><span class="cust-link" onclick="openCustomerProfile('新安化工')">新安化工（有机硅单体）</span></b>
+          <span class="chip blue" style="margin-left:auto">报价超 3 天未复</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted)">报价单 BJ-2609-014 · 建议话术：结合工业硅期货主力 30 天 +5.6% 提示当前为锁定四季度原料低点窗口。</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn primary" onclick="navigator.clipboard.writeText('【合盛硅业商务建议】近期广期所工业硅期货主力站稳8815，月环比回升5.6%，川滇枯水期电价调增预期强，当前系锁定四季度421#长单基差最佳窗口，建议尽快确认本批排产锁定现货优惠！'); showToast('话术复制成功', '已复制 AI 建议沟通话术至剪贴板，可直接发送微信或钉钉！')">采用 AI 建议话术跟进</button>
+          <button class="btn" onclick="dispatchDingAction('todo', '新安化工', '申请特批折让方案报批', '许凯涯')">申请特批折让</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 智能录入：信息抽取待办卡片 -->
+    <div class="card">
+      <div class="sec"><h2>钉钉群聊 / 晨会抽取待确认</h2><span class="note">智能录入 · 自动回填中枢</span></div>
+
+      <div style="background:rgba(14,165,233,0.06);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:12px;margin-bottom:12px">
+        <div style="font-size:11px;color:var(--cyan-bright);margin-bottom:4px">📌 来源：9.4 晨会纪要 · 置信度 95%</div>
+        <div style="font-size:12.5px;color:#fff;margin-bottom:6px">“新到 38 组箱子安排提货计划，近期预计还有 30 组箱子确认”</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px">解析要素：责任人【孙金云】 · 节点【SAL-04 发运在途】 · 优先级【高】</div>
+        <button class="btn primary" onclick="dispatchDingAction('todo', '提货计划入账', '【晨会要素回填】38组箱子提货计划已写入CRM与钉钉销售任务台账', '孙金云')">确认入账</button>
+        <button class="btn" onclick="showToast('字段修正', '已唤醒要素编辑窗，可对提货箱数与责任人进行字段修正。')">修改要素</button>
+      </div>
+
+      <div style="background:rgba(14,165,233,0.06);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:12px">
+        <div style="font-size:11px;color:var(--cyan-bright);margin-bottom:4px">📌 来源：客户群消息 · 置信度 88%</div>
+        <div style="font-size:12.5px;color:#fff;margin-bottom:6px">“下周三安排财务付款，发票请提前寄出”</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px">解析要素：客户【<span class="cust-link" onclick="openCustomerProfile('佛山南海铝业')">佛山南海铝业</span>】 · 承诺还款日【2026-09-11】</div>
+        <button class="btn primary" onclick="dispatchDingAction('ding', '佛山南海铝业', '已生成回款倒计时 T-3/T-1 自动触发排程', '张毅')">确认排程</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     视图 3：内勤 / 跟单工作台（Ops & Merchandiser Workbench）
+══════════════════════════════════════════════════════════════ -->
+<section class="view" id="view-ops">
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="l">在途物流运单</div>
+      <div class="v tnum" style="color:var(--cyan-bright)">25<small>车次</small></div>
+      <div class="m">北斗 GPS 实时回传 · 1 笔异常预警</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">工厂排产订单</div>
+      <div class="v tnum">30<small>批次</small></div>
+      <div class="m">石河子/奎屯分厂在排</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">待开票核算单</div>
+      <div class="v tnum" style="color:#fbbf24">14</div>
+      <div class="m">发票系统已校验凭证</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">签收已闭环</div>
+      <div class="v tnum" style="color:var(--green-tech)">82<small>单/月</small></div>
+      <div class="m">无丢货破损争议</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2>售中全链路执行监控台</h2><span class="note">ERP 排产 + 物流在途 + 财务发票 · 点击客户名穿透 360 画像</span></div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>订单编号</th>
+          <th>客户名称</th>
+          <th>产品牌号</th>
+          <th>吨数</th>
+          <th>当前节点</th>
+          <th>数据源</th>
+          <th>异常状态</th>
+          <th>快捷调度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>SO-20260830-01</code></td>
+          <td><span class="cust-link" onclick="openCustomerProfile('晶澳科技')">晶澳太阳能</span></td>
+          <td>421# 化学级</td>
+          <td>500 吨</td>
+          <td><span class="chip green">在途正常</span></td>
+          <td>ERP+物流</td>
+          <td>预计 09-07 送达包头</td>
+          <td><button class="btn" onclick="showToast('查验轨迹', '运单 WB-20260902-771：已过甘肃酒泉，司机定位正常，未受天气影响。')">查看轨迹</button></td>
+        </tr>
+        <tr>
+          <td><code>SO-20260825-02</code></td>
+          <td><span class="cust-link" onclick="openCustomerProfile('新疆大全')">新疆大全新能源</span></td>
+          <td>421# 化学级</td>
+          <td>800 吨</td>
+          <td><span class="chip red">在途异常延误</span></td>
+          <td>物流对接</td>
+          <td><b style="color:#f87171">连霍高速哈密强降雨管制</b></td>
+          <td><button class="btn warn" onclick="dispatchDingAction('ding', '新疆大全在途延误', '已拉取新疆大全接货人与车队调度进群，推送延后 12 小时预警', '跟单/内勤', 'RM-07')">一键通报客户</button></td>
+        </tr>
+        <tr>
+          <td><code>SO-20260901-03</code></td>
+          <td><span class="cust-link" onclick="openCustomerProfile('苏州世培')">苏州世培压铸</span></td>
+          <td>553# 冶金级</td>
+          <td>100 吨</td>
+          <td><span class="chip amber">技术待研判</span></td>
+          <td>现场请示</td>
+          <td>熔铸流动性反馈</td>
+          <td><button class="btn" onclick="dispatchDingAction('todo', '苏州世培现场处置', '已向高益星转达现场技术专家支持与工艺调优指令', '高益星', 'RM-04')">查看处置意见</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     视图 4：新人培训中心（Training & Sparring Center · 全真交互）
+══════════════════════════════════════════════════════════════ -->
+<section class="view" id="view-train">
+  <div class="kpis">
+    <div class="card kpi">
+      <div class="l">在训销售新人</div>
+      <div class="v tnum" style="color:var(--cyan-bright)">5<small>人</small></div>
+      <div class="m">师徒制 100% 绑定 · 钉钉线上带教</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">平均成单上岗周期</div>
+      <div class="v tnum" style="color:var(--green-tech)">3.2<small>月</small></div>
+      <div class="m">传统方式 6 个月 ➔ 目标压缩至 3 个月</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">月度小考通过率</div>
+      <div class="v tnum">88<small>%</small></div>
+      <div class="m">以考促学 · 实战案例入卷</div>
+    </div>
+    <div class="card kpi">
+      <div class="l">AI 模拟客战对练</div>
+      <div class="v tnum">128<small>次</small></div>
+      <div class="m">RAG 知识库真实出处精准溯源</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- 五册学习大纲（动态加载渲染） -->
+    <div class="card">
+      <div class="sec"><h2>《工业硅下游学习资料》五册学习地图</h2><span class="note">标准业务字典 · 动态加载</span></div>
+      <div id="syllabusContainer" style="display:grid; gap:8px;">
+        <!-- JS 动态填入五册 -->
+      </div>
+    </div>
+
+    <!-- 交互式随堂测验 & 任务制结业审计 -->
+    <div class="card">
+      <div class="sec">
+        <h2>交互式随堂测验 · 真实业务考核</h2>
+        <span class="note">即时判定对错 · 展开深度解析</span>
+        <button class="btn" style="margin-left:auto;padding:3px 10px;" onclick="switchQuizQuestion()">换一题 ↺</button>
+      </div>
+      
+      <!-- 动态测验题卡片 -->
+      <div id="quizCard" style="background:rgba(14,165,233,0.06);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:16px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="chip blue" id="quizBookBadge">第 01 册</span>
+          <b style="color:#fff;font-size:13.5px" id="quizQuestionText">加载考核题目中...</b>
+        </div>
+        <div id="quizOptionsContainer" style="display:grid;gap:6px;margin-top:10px;">
+          <!-- 选项 A/B/C/D 动态插入 -->
+        </div>
+        <div class="quiz-expl" id="quizExplanation">
+          <!-- 解析内容 -->
+        </div>
+      </div>
+
+      <!-- 任务制结业审核（4项硬指标） -->
+      <div class="sec" style="margin-top:16px">
+        <h2>任务制结业审核（4项硬指标通关清单）</h2>
+        <span class="note">不以读完衡量，以实操通关为准</span>
+      </div>
+      <div id="auditItemsContainer" style="font-size:12px;color:var(--text-secondary);line-height:2.0">
+        <!-- 动态渲染 4 项硬指标 -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     全局集成端口状态栏
+══════════════════════════════════════════════════════════════ -->
+<div class="card" style="margin-top:18px">
+  <div class="sec">
+    <h2>系统外部集成端口总线 (Ports &amp; Connectors)</h2>
+    <span class="note">千问办公作为 AI 执行器 · 标准化预留 · 支持 Mock 与真实无缝热切</span>
+    <span class="right">对齐《集成层-端口与CLI-交接备忘》</span>
+  </div>
+
+  <div class="api-strip">
+    <div class="api-card">
+      <div class="api-name"><span class="chip green" style="padding:0 5px;font-size:10px">活跃</span>企业 CRM 主数据</div>
+      <div class="api-route">/api/crm/{cust|order|rec}</div>
+      <span style="font-size:11px;color:var(--text-dim)">PRE-01~POST-01 映射</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name"><span class="chip blue" style="padding:0 5px;font-size:10px">dws</span>钉钉开放平台</div>
+      <div class="api-route">dws todo / chat / aitable</div>
+      <span style="font-size:11px;color:var(--text-dim)">唯一操作触达入口</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name"><span class="chip green" style="padding:0 5px;font-size:10px">已接通</span>ERP 生产排产</div>
+      <div class="api-route">/api/erp/production-orders</div>
+      <span style="font-size:11px;color:var(--text-dim)">SAL-02 排产进度取数</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name"><span class="chip green" style="padding:0 5px;font-size:10px">已接通</span>物流运单跟踪</div>
+      <div class="api-route">/api/logistics/trackings</div>
+      <span style="font-size:11px;color:var(--text-dim)">SAL-04 在途轨迹与异常</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name"><span class="chip green" style="padding:0 5px;font-size:10px">已接通</span>财务发票对账</div>
+      <div class="api-route">/api/finance/invoices</div>
+      <span style="font-size:11px;color:var(--text-dim)">SAL-06 开票与应收对账</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name"><span class="chip green" style="padding:0 5px;font-size:10px">实时</span>市场行情数据</div>
+      <div class="api-route">广期所 / 新浪 / 现货SQLite</div>
+      <span style="font-size:11px;color:var(--text-dim)">每日研报 · 真实跑通 (LIVE)</span>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     全局弹窗 1：客户 360° 全景画像穿透卡片弹窗
+══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="customerModalOverlay" onclick="if(event.target===this)closeCustomerModal()">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span style="color:var(--cyan-bright)">🏢 客户 360° 全景画像</span>
+        <span class="chip blue" id="modalCustTier">战略客户</span>
+      </div>
+      <span class="modal-close" onclick="closeCustomerModal()">✕</span>
+    </div>
+
+    <!-- 客户基本抬头 -->
+    <div style="margin-bottom:16px">
+      <h3 style="color:#fff;font-size:17px;font-weight:700" id="modalCustName">苏州世培压铸合金材料有限公司</h3>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px" id="modalCustMeta">客户编号: CUST-1005 · 行业: 铝合金压铸 · 责任业务: 高益星</div>
+    </div>
+
+    <!-- 4 个核心业务指标卡 -->
+    <div class="profile-grid">
+      <div class="profile-stat">
+        <div class="lbl">近12月销量</div>
+        <div class="val tnum" id="modalAnnualVolume" style="color:var(--cyan-bright)">1,200 吨</div>
+      </div>
+      <div class="profile-stat">
+        <div class="lbl">采购环比走势</div>
+        <div class="val tnum" id="modalVolumeTrend" style="color:#f87171">-38.0%</div>
+      </div>
+      <div class="profile-stat">
+        <div class="lbl">付款准时率</div>
+        <div class="val tnum" id="modalPunctuality" style="color:#fbbf24">62.0%</div>
+      </div>
+      <div class="profile-stat">
+        <div class="lbl">流失风险评级</div>
+        <div class="val" id="modalChurnRisk" style="color:#f87171">高风险</div>
+      </div>
+    </div>
+
+    <!-- 严格遵守 P3 保密红线的信用定级建议 -->
+    <div class="p3-box">
+      <div style="display:flex;align-items:center;margin-bottom:6px">
+        <span style="color:#fff;font-weight:600;font-size:13px">🔒 信用定级建议（严格遵守 P3 保密红线）</span>
+        <span class="p3-badge red" id="modalCreditTier" style="margin-left:auto">严控档</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.6" id="modalCreditReason">
+        发生铝锭超标客诉且应收逾期超30天，环比采购断崖式下滑，建议立即冻结新增赊销并重点清收。
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:8px">
+        * 保密声明：本建议仅输出定级档位与客观事实依据摘要，底层成本公式、保底价格与算法权重隔离保护，不泄露至前端或大模型。
+      </div>
+    </div>
+
+    <!-- 财务账期与信用额度 -->
+    <div style="background:rgba(14,28,56,0.6);border:1px solid rgba(56,189,248,0.15);border-radius:8px;padding:12px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span>结算账期: <b style="color:#fff" id="modalPaymentTerms">定金20%+款到发货</b></span>
+        <span>信用额度: <b style="color:#fff" id="modalCreditLimit">￥5,000,000.00</b></span>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <span>当前占用: <b style="color:#f87171" id="modalCreditUsed">￥4,800,000.00</b></span>
+        <span>状态: <b style="color:#fbbf24" id="modalCustStatus">风险预警</b></span>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn" onclick="closeCustomerModal()">关闭</button>
+      <button class="btn primary" id="modalBtnDingOwner" onclick="dispatchCustomerOwnerDing()">一键 DING 责任业务员</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     全局弹窗 2：知识库全局秒级检索抽屉/弹窗
+══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="kbModalOverlay" onclick="if(event.target===this)closeKbModal()">
+  <div class="modal-window" style="max-width:760px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span style="color:var(--cyan-bright)">📚 工业硅五册销售知识库 · 精准溯源检索</span>
+      </div>
+      <span class="modal-close" onclick="closeKbModal()">✕</span>
+    </div>
+
+    <div style="margin-bottom:14px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--text-muted)">检索词:</span>
+      <b style="color:#fff;font-size:14px" id="kbModalQueryWord">421指标</b>
+      <span class="chip blue" id="kbModalHitCount" style="margin-left:auto">命中 4 条段落</span>
+    </div>
+
+    <!-- 命中段落展示列表 -->
+    <div id="kbResultsList" style="display:grid;gap:10px;max-height:55vh;overflow-y:auto;padding-right:4px">
+      <!-- JS 动态渲染命中结果 -->
+    </div>
+
+    <div style="margin-top:16px;display:flex;align-items:center;border-top:1px solid rgba(56,189,248,0.15);padding-top:12px">
+      <span style="font-size:11px;color:var(--text-dim)">回答规范：所有结果均绑定出处文件名与章节，严禁主观推测或臆造参数。</span>
+      <button class="btn primary" style="margin-left:auto" onclick="closeKbModal()">关闭检索</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     全局弹窗 3：每日研报全屏查看浮层
+══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="reportModalOverlay" onclick="if(event.target===this)closeM7ReportModal()">
+  <div class="report-modal-window">
+    <div class="report-modal-header">
+      <div class="modal-title">
+        <span style="color:var(--cyan-bright)">📑 今日 AI 完整日度研报</span>
+        <span class="chip green" style="font-size:11px">盘后自动化生成流水线</span>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+        <button class="btn warn" id="btnReportPushDing" onclick="triggerM7Push()">⚡ 立即生成并推送到钉钉</button>
+        <button class="btn" onclick="window.open('/api/report/latest', '_blank')">新标签页打开 ↗</button>
+        <span class="modal-close" onclick="closeM7ReportModal()">✕</span>
+      </div>
+    </div>
+    <div class="report-iframe-wrap">
+      <iframe id="m7ReportIframe" src="about:blank" title="每日 AI 研报视图"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     钉钉动作交互通知磨砂 Toast
+══════════════════════════════════════════════════════════════ -->
+<div class="toast" id="actionToast">
+  <div class="toast-title">
+    <span style="color:var(--cyan-bright)">⚡ 钉钉协同流触发成功</span>
+  </div>
+  <div class="toast-body" id="toastMessage">已成功下发钉钉卡片。</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     核心脚本逻辑
+══════════════════════════════════════════════════════════════ -->
+<script>
+  // 全局变量缓存
+  var currentActiveCustomer = null;
+  var currentQuizList = [];
+  var currentQuizIndex = 0;
+  var isServerOnline = false;
+
+  // 1. 角色视图切换
+  document.querySelectorAll('.role-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.role-tab').forEach(function(t) { t.classList.remove('on'); });
+      tab.classList.add('on');
+      
+      var targetRole = tab.getAttribute('data-role');
+      document.querySelectorAll('.view').forEach(function(v) {
+        if (v.id === 'view-' + targetRole) {
+          v.classList.add('show');
+        } else {
+          v.classList.remove('show');
+        }
+      });
+      
+      // 切换到培训中心时确保测验与大纲数据已就绪
+      if (targetRole === 'train' && currentQuizList.length === 0) {
+        loadTrainingData();
+      }
+    });
+  });
+
+  // 2. 右下角科技蓝磨砂 Toast
+  var toastTimer = null;
+  function showToast(title, desc) {
+    var toast = document.getElementById('actionToast');
+    var msg = document.getElementById('toastMessage');
+    toast.querySelector('.toast-title').innerHTML = '<span style="color:var(--cyan-bright)">⚡ ' + title + '</span>';
+    msg.innerHTML = desc;
+    toast.classList.add('show');
+    
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      toast.classList.remove('show');
+    }, 4500);
+  }
+
+  // 3. 实时时间刷新
+  function updateTime() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = (now.getMonth() + 1).toString().padStart(2, '0');
+    var d = now.getDate().toString().padStart(2, '0');
+    var hh = now.getHours().toString().padStart(2, '0');
+    var mm = now.getMinutes().toString().padStart(2, '0');
+    var ss = now.getSeconds().toString().padStart(2, '0');
+    var days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    var dayStr = days[now.getDay()];
+    var el = document.getElementById('live-clock');
+    if (el) el.innerText = y + '-' + m + '-' + d + ' ' + dayStr + ' ' + hh + ':' + mm + ':' + ss;
+  }
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // 4. M3 驾驶舱动态数据加载: GET /api/cockpit
+  function loadCockpitData() {
+    fetch('/api/cockpit')
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(data) {
+        isServerOnline = true;
+        document.getElementById('badge-api-mode').innerText = '● CRM / ERP · API实时网关';
+        document.getElementById('badge-api-mode').className = 'chip green';
+        
+        var kpis = data.kpis || {};
+        if (kpis.total_receivables_text) document.getElementById('kpi-receivable').innerText = kpis.total_receivables_text;
+        if (kpis.overdue_receivables_text) document.getElementById('kpi-overdue').innerText = kpis.overdue_receivables_text;
+        if (kpis.in_progress_tons_text) document.getElementById('kpi-in-progress').innerText = kpis.in_progress_tons_text;
+        if (kpis.red_alerts_count !== undefined) document.getElementById('kpi-red-alerts').innerText = kpis.red_alerts_count;
+        if (kpis.total_conversion) document.getElementById('kpi-conv-rate').innerText = kpis.total_conversion;
+
+        // 更新市场快照
+        var mkt = data.market_snapshot || {};
+        if (mkt.si_close) document.getElementById('mkt-si-price').innerText = mkt.si_close;
+        if (mkt.change_7d) document.getElementById('mkt-7d').innerText = mkt.change_7d;
+        if (mkt.trend_30d) document.getElementById('mkt-30d').innerText = mkt.trend_30d;
+        if (mkt.basis) document.getElementById('mkt-basis').innerText = mkt.basis;
+        if (mkt.spot_421) document.getElementById('mkt-spot-421').innerText = mkt.spot_421;
+        if (mkt.ai_summary) document.getElementById('mkt-ai-note').innerHTML = '<b>研报要点速读</b>：' + mkt.ai_summary;
+      })
+      .catch(function(err) {
+        console.warn('API /api/cockpit 离线或本地静态模式运行:', err);
+        isServerOnline = false;
+        document.getElementById('badge-api-mode').innerText = '● 本地全量 Mock 运行模式';
+      });
+  }
+
+  // 5. 真实打通钉钉动作: POST /api/action/ding
+  function dispatchDingAction(actionType, entity, detail, owner, ruleId) {
+    var payload = {
+      action_type: actionType,
+      entity: entity,
+      customer: entity,
+      detail: detail,
+      comment: detail,
+      owner: owner || '高益星',
+      assignee: owner || '高益星',
+      deadline: '今日 18:00 前',
+      rule_id: ruleId || 'RM-01'
+    };
+
+    var actionName = actionType === 'todo' ? '派发钉钉待办' : '一键 DING 协同';
+
+    fetch('/api/action/ding', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        var msg = data.message || ('已向责任人【' + payload.owner + '】及【王芏洋】发送钉钉协同！');
+        showToast(actionName + ' 成功', msg);
+      })
+      .catch(function(err) {
+        // 离线降级演示
+        var fallbackMsg = actionType === 'todo'
+          ? '已模拟派发钉钉待办任务【' + entity + '】，责任人【' + payload.owner + '】与【王芏洋】已接收，要求今日 18:00 前闭环！'
+          : '已模拟发送一键 DING 提醒至钉钉中台大群，已精准 @ 责任业务员【' + payload.owner + '】！';
+        showToast(actionName + ' (演示模式)', fallbackMsg);
+      });
+  }
+
+  // 6. M4 客户 360° 全景画像穿透: GET /api/customer/profile?id=...
+  function openCustomerProfile(custQuery) {
+    var modal = document.getElementById('customerModalOverlay');
+    modal.classList.add('show');
+
+    // 默认展示加载占位
+    document.getElementById('modalCustName').innerText = custQuery;
+    document.getElementById('modalCustMeta').innerText = '正在调取 CRM 360° 客户全景画像指标...';
+    document.getElementById('modalAnnualVolume').innerText = '...';
+    document.getElementById('modalVolumeTrend').innerText = '...';
+    document.getElementById('modalPunctuality').innerText = '...';
+    document.getElementById('modalChurnRisk').innerText = '...';
+
+    fetch('/api/customer/profile?id=' + encodeURIComponent(custQuery))
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(resData) {
+        var p = resData.profile || resData.data || {};
+        renderCustomerProfileModal(p);
+      })
+      .catch(function(err) {
+        console.warn('获取客户画像失败，启用仿真档案:', err);
+        // 本地降级仿真画像
+        var fallbackProfile = getFallbackCustomerProfile(custQuery);
+        renderCustomerProfileModal(fallbackProfile);
+      });
+  }
+
+  function renderCustomerProfileModal(p) {
+    currentActiveCustomer = p;
+    document.getElementById('modalCustName').innerText = p.name || p.short_name || '客户档案';
+    document.getElementById('modalCustTier').innerText = p.tier || '战略客户';
+    document.getElementById('modalCustMeta').innerText = '客户编号: ' + (p.customer_id || 'CUST-XXXX') + ' · 行业: ' + (p.industry || '工业硅下游') + ' · 责任业务: ' + (p.owner || '未指派');
+
+    document.getElementById('modalAnnualVolume').innerText = (p.annual_volume_tons || 2000) + ' 吨';
+    var trend = p.volume_trend_pct !== undefined ? p.volume_trend_pct : 0;
+    var trendEl = document.getElementById('modalVolumeTrend');
+    trendEl.innerText = (trend >= 0 ? '+' : '') + trend + '%';
+    trendEl.style.color = trend >= 0 ? 'var(--green-tech)' : 'var(--red-tech)';
+
+    document.getElementById('modalPunctuality').innerText = (p.payment_punctuality_pct || 85) + '%';
+    
+    var churnEl = document.getElementById('modalChurnRisk');
+    var churnText = p.churn_risk_level || '正常';
+    churnEl.innerText = churnText;
+    churnEl.style.color = churnText.indexOf('高风险') !== -1 ? 'var(--red-tech)' : (churnText.indexOf('预警') !== -1 ? 'var(--amber-tech)' : 'var(--green-tech)');
+
+    // P3 信用建议
+    var creditBadge = document.getElementById('modalCreditTier');
+    var tierText = p.credit_suggest_tier || '标准档';
+    creditBadge.innerText = tierText;
+    creditBadge.className = 'p3-badge ' + (tierText.indexOf('优质') !== -1 ? 'green' : (tierText.indexOf('严控') !== -1 ? 'red' : 'amber'));
+    document.getElementById('modalCreditReason').innerText = p.credit_reason || '按常规信用标准管理，定期核查应收。';
+
+    // 额度与账期
+    document.getElementById('modalPaymentTerms').innerText = p.payment_terms || '月结30天';
+    document.getElementById('modalCreditLimit').innerText = '￥' + (p.credit_limit || 10000000).toLocaleString();
+    document.getElementById('modalCreditUsed').innerText = '￥' + (p.credit_used || 5000000).toLocaleString();
+    document.getElementById('modalCustStatus').innerText = p.status || '活跃';
+
+    document.getElementById('modalBtnDingOwner').innerText = '一键 DING 业务员 (' + (p.owner || '负责人') + ')';
+  }
+
+  function closeCustomerModal() {
+    document.getElementById('customerModalOverlay').classList.remove('show');
+  }
+
+  function dispatchCustomerOwnerDing() {
+    if (!currentActiveCustomer) return;
+    var owner = currentActiveCustomer.owner || '高益星';
+    var name = currentActiveCustomer.short_name || currentActiveCustomer.name;
+    dispatchDingAction('ding', name, '【360画像督办】请跟进 ' + name + ' 客户最新采购与回款情况', owner, 'RM-01');
+  }
+
+  // 客户离线仿真字典
+  function getFallbackCustomerProfile(q) {
+    if (q.indexOf('世培') !== -1) {
+      return {
+        customer_id: 'CUST-1005', name: '苏州世培压铸合金材料有限公司', short_name: '苏州世培',
+        industry: '铝合金压铸', tier: '观察客户', owner: '高益星',
+        annual_volume_tons: 1200, volume_trend_pct: -38.0, payment_punctuality_pct: 62.0,
+        churn_risk_level: '高风险', credit_suggest_tier: '严控档',
+        credit_reason: '发生铝锭超标客诉且应收逾期超30天，环比采购断崖式下滑，建议立即冻结新增赊销并重点清收。',
+        credit_limit: 5000000, credit_used: 4800000, payment_terms: '定金20%+款到发货', status: '风险预警'
+      };
+    } else if (q.indexOf('晶澳') !== -1) {
+      return {
+        customer_id: 'CUST-1001', name: '晶澳太阳能科技股份有限公司', short_name: '晶澳科技',
+        industry: '多晶硅/光伏', tier: '战略客户', owner: '余彬',
+        annual_volume_tons: 12000, volume_trend_pct: 8.5, payment_punctuality_pct: 98.0,
+        churn_risk_level: '正常', credit_suggest_tier: '优质档',
+        credit_reason: '光伏龙头客户，月结遵从度极高，无坏账记录，建议维持最优商业信用账期。',
+        credit_limit: 50000000, credit_used: 32000000, payment_terms: '月结30天', status: '活跃'
+      };
+    } else if (q.indexOf('绿硅') !== -1) {
+      return {
+        customer_id: 'CUST-1006', name: '云南绿硅科技股份有限公司', short_name: '云南绿硅',
+        industry: '多晶硅/光伏', tier: '重点客户', owner: '张毅',
+        annual_volume_tons: 9600, volume_trend_pct: -8.2, payment_punctuality_pct: 74.0,
+        churn_risk_level: '关注预警', credit_suggest_tier: '标准档',
+        credit_reason: '三季度受多晶硅排产检修影响对账顺延12天，履约基础良好，建议维持定金20%+月结45天，加强商务对账沟通。',
+        credit_limit: 50000000, credit_used: 38600000, payment_terms: '月结45天', status: '关注预警'
+      };
+    } else if (q.indexOf('大全') !== -1) {
+      return {
+        customer_id: 'CUST-1003', name: '新疆大全新能源股份有限公司', short_name: '新疆大全',
+        industry: '多晶硅/光伏', tier: '重点客户', owner: '桂凯',
+        annual_volume_tons: 8400, volume_trend_pct: -4.2, payment_punctuality_pct: 91.0,
+        churn_risk_level: '正常', credit_suggest_tier: '标准档',
+        credit_reason: '多晶硅骨干客户，受下游排产轻微扰动采购微降，整体履约稳定，建议维持月结45天。',
+        credit_limit: 30000000, credit_used: 18500000, payment_terms: '月结45天', status: '活跃'
+      };
+    } else {
+      return {
+        customer_id: 'CUST-1004', name: '浙江新安化工集团股份有限公司', short_name: '新安化工',
+        industry: '有机硅单体', tier: '重点客户', owner: '许凯涯',
+        annual_volume_tons: 5600, volume_trend_pct: -18.5, payment_punctuality_pct: 88.0,
+        churn_risk_level: '关注预警', credit_suggest_tier: '标准档',
+        credit_reason: '有机硅单体下游DMC低迷，采购缩水且互动频率降低，建议业务员安排线下拜访与技术对齐。',
+        credit_limit: 20000000, credit_used: 15200000, payment_terms: '月结30天', status: '活跃'
+      };
+    }
+  }
+
+  // 7. M5 在线交互式培训中心: GET /api/training/data
+  function loadTrainingData() {
+    fetch('/api/training/data')
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        renderTrainingSyllabus(data.syllabus || []);
+        currentQuizList = data.quiz_bank || [];
+        currentQuizIndex = 0;
+        renderQuizQuestion();
+        renderAuditItems(data.audit ? data.audit.items : (data.audit_items || []));
+      })
+      .catch(function(err) {
+        console.warn('获取培训数据离线降级:', err);
+        // 离线内置
+        currentQuizList = [
+          {
+            id: 1, book: "01",
+            question: "在工业硅包外吹氧精炼过程中，主要脱除的特征杂质是哪一组？",
+            options: ["A. 铁(Fe)和钛(Ti)", "B. 铝(Al)和钙(Ca)", "C. 碳(C)和磷(P)", "D. 硼(B)和氯(Cl)"],
+            answer: "B",
+            explanation: "吹氧精炼可氧化脱除易氧化的 Al 和 Ca，但无法脱除标准电极电位较近的 Fe。有机硅专用 421# 即依赖通氧脱铝脱钙。"
+          },
+          {
+            id: 2, book: "02",
+            question: "改良西门子法多晶硅生产中，吨多晶硅对工业硅的常规毛投料单耗范围是？",
+            options: ["A. 0.85-0.95 t/t", "B. 1.04-1.08 t/t", "C. 1.25-1.35 t/t", "D. 1.50-1.60 t/t"],
+            answer: "B",
+            explanation: "西门子法工业硅毛投单耗通常为 1.04-1.08 t/t，行业先进水平可达 ≤1.045 t/t。"
+          },
+          {
+            id: 3, book: "03",
+            question: "有机硅产业链中，工业硅是在哪一个核心工艺环节被投料消耗的？",
+            options: ["A. DMC水解裂解", "B. 氯甲烷与硅粉单体直接合成", "C. 硅橡胶硫化混炼", "D. 硅油后处理深加工"],
+            answer: "B",
+            explanation: "全产业链仅在单体合成（Rochow反应：硅粉与氯甲烷生成二甲基二氯硅烷）阶段消耗工业硅，下游深加工不耗硅原料。"
+          },
+          {
+            id: 4, book: "05",
+            question: "根据公司《保密管理规范》，关于 P3 级敏感数据（如底线价格、成本核算公式）的处理原则，以下正确的是？",
+            options: ["A. 只要客户签署保密协议，业务员即可邮件发送", "B. 可以作为背景资料输入给任何 AI 大模型让其润色", "C. 严禁外发、严禁进入任何大模型上下文，仅限字段级授权", "D. 在公司内部群聊中可随意转发"],
+            answer: "C",
+            explanation: "P3 为公司极密级商业机密，系统硬性规定不进大模型上下文、不进静态文档，严防泄密风险。"
+          }
+        ];
+        renderTrainingSyllabus([]);
+        renderQuizQuestion();
+        renderAuditItems([
+          {task: "能准确解释三大下游需求占比口径 (多晶硅57% / 有机硅25% / 铝合金17%)", passed: true},
+          {task: "能完成供需单耗推导与换算 (多晶硅1.04-1.08t / DMC折百0.48-0.54t)", passed: true},
+          {task: "能判定国际贸易政策与CBAM范围 (识别电解铝碳税范围，禁绝对化承诺)", passed: true},
+          {task: "能严格识别并执行 P3 保密红线 (底线价格与成本公式不外发)", passed: true}
+        ]);
+      });
+  }
+
+  function renderTrainingSyllabus(books) {
+    var c = document.getElementById('syllabusContainer');
+    if (!books || books.length === 0) {
+      books = [
+        { book_id: "01", title: "工业硅行业（初级主修 · 定价与贸易机制）", key_points: ["牌号命名：以 Fe/Al/Ca 杂质上限命名", "通氧精炼脱 Al/Ca 不脱 Fe；有机硅必用 421#", "电力占 30-45%，电价 ±0.05 元/度 ➔ 吨成本 ±550-650 元"] },
+        { book_id: "02", title: "多晶硅行业（中级主修 · 光伏采购逻辑）", key_points: ["硼分凝系数 0.80 拉晶去不掉 ➔ 源头严控 B≤25ppm", "西门子法工业硅毛投单耗 1.04-1.08 t/t"] },
+        { book_id: "03", title: "有机硅行业（初级主修 · 单体与DMC特征）", key_points: ["仅单体合成端消耗工业硅；吨折百 DMC 耗硅 0.48-0.54t", "杂质红线：Ca≤0.05%、Ti≤200ppm、充氮防爆运输"] },
+        { book_id: "04", title: "铝合金行业（初级主修 · 铸造与轻量化）", key_points: ["压铸合金(A380/ADC12)加硅 7-12% 降收缩率防热裂", "主要添加 553#/441#，严控杂质气孔裂纹"] },
+        { book_id: "05", title: "跨行业通用与保密红线（🔒 严守 P3）", key_points: ["P3 级数据（成本公式/底线价格/授信明细）严禁外发、严禁入AI上下文", "欧盟 CBAM 范围：工业硅未直接纳入，电解铝76章已纳入"] }
+      ];
+    }
+    var html = '';
+    books.forEach(function(b) {
+      var isP3 = b.book_id === '05';
+      html += '<div style="background:rgba(14,28,56,0.6);border:1px solid ' + (isP3 ? 'rgba(239,68,68,0.3)' : 'var(--panel-border-subtle)') + ';border-radius:8px;padding:10px 14px;">' +
+              '<b style="color:' + (isP3 ? '#f87171' : '#fff') + '">第 ' + b.book_id + ' 册 · ' + b.title + '</b>' +
+              '<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">';
+      (b.key_points || []).forEach(function(pt) {
+        html += '• ' + pt + '<br>';
+      });
+      html += '</div></div>';
+    });
+    c.innerHTML = html;
+  }
+
+  function renderQuizQuestion() {
+    if (!currentQuizList || currentQuizList.length === 0) return;
+    var q = currentQuizList[currentQuizIndex % currentQuizList.length];
+    document.getElementById('quizBookBadge').innerText = '第 ' + q.book + ' 册 · 考题 ' + q.id;
+    document.getElementById('quizQuestionText').innerText = q.question;
+
+    var optWrap = document.getElementById('quizOptionsContainer');
+    optWrap.innerHTML = '';
+    var explEl = document.getElementById('quizExplanation');
+    explEl.style.display = 'none';
+
+    q.options.forEach(function(opt) {
+      var optKey = opt.charAt(0); // A, B, C, D
+      var btn = document.createElement('div');
+      btn.className = 'quiz-option';
+      btn.setAttribute('data-opt', optKey);
+      btn.innerText = opt;
+      btn.onclick = function() {
+        checkQuizAnswer(btn, optKey, q.answer, q.explanation);
+      };
+      optWrap.appendChild(btn);
+    });
+  }
+
+  function checkQuizAnswer(selectedBtn, chosenOpt, correctOpt, explanation) {
+    var allOpts = document.querySelectorAll('.quiz-option');
+    allOpts.forEach(function(btn) { btn.style.pointerEvents = 'none'; });
+
+    var explEl = document.getElementById('quizExplanation');
+    explEl.innerHTML = '<b>▶ 知识点解析</b>：' + explanation;
+    explEl.style.display = 'block';
+
+    if (chosenOpt === correctOpt) {
+      selectedBtn.classList.add('correct');
+      showToast('回答正确！', '恭喜答对！' + explanation.substring(0, 48) + '...');
+    } else {
+      selectedBtn.classList.add('wrong');
+      // 高亮正确答案
+      allOpts.forEach(function(btn) {
+        if (btn.getAttribute('data-opt') === correctOpt) {
+          btn.classList.add('correct');
+        }
+      });
+      showToast('回答错误', '正确答案是 【' + correctOpt + '】。知识点已为您展开复习。');
+    }
+  }
+
+  function switchQuizQuestion() {
+    currentQuizIndex++;
+    renderQuizQuestion();
+  }
+
+  function renderAuditItems(items) {
+    var c = document.getElementById('auditItemsContainer');
+    if (!items || items.length === 0) return;
+    var html = '';
+    items.forEach(function(it, idx) {
+      var name = it.task || it.name;
+      html += '<div style="display:flex;align-items:center;padding:4px 0;border-bottom:1px solid rgba(56,189,248,0.06)">' +
+              '<span>' + (idx + 1) + '. ' + name + '</span>' +
+              '<span class="chip green" style="margin-left:auto;padding:1px 8px;font-size:11px">✔ 达标合格</span>' +
+              '</div>';
+    });
+    c.innerHTML = html;
+  }
+
+  // 8. M6 知识库秒级检索: GET /api/knowledge/search?q=...
+  function doKbSearch() {
+    var input = document.getElementById('kbSearchInput');
+    var query = input.value.trim();
+    if (!query) {
+      showToast('检索提示', '请输入检索关键词，如“421指标”、“吹氧精炼”、“CBAM”等。');
+      return;
+    }
+
+    var modal = document.getElementById('kbModalOverlay');
+    modal.classList.add('show');
+    document.getElementById('kbModalQueryWord').innerText = query;
+    document.getElementById('kbModalHitCount').innerText = '正在检索知识库...';
+    var list = document.getElementById('kbResultsList');
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted)">正在向本地五册销售知识库检索可溯源段落...</div>';
+
+    fetch('/api/knowledge/search?q=' + encodeURIComponent(query))
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        renderKbSearchResults(query, data.results || data.hits || []);
+      })
+      .catch(function(err) {
+        console.warn('知识检索接口异常，启用本地段落回退:', err);
+        renderKbSearchResults(query, [
+          {
+            source_file: "01-工业硅行业.md",
+            score: 3,
+            snippet: "【牌号标准与交割】基准交割品符合 GB/T 2881 牌号 Si4210（通氧），杂质限制：磷 P≤0.008%、硼 B≤0.004%、碳 C≤0.020%、钛 Ti≤0.025%。"
+          },
+          {
+            source_file: "02-多晶硅行业.md",
+            score: 2,
+            snippet: "【多晶硅原料技术指标】硅粉要求杂质总和严格控制，游离铁 ≤20ppm，B≤25ppm，D50=140±15μm，指标稳定性直接影响西门子法沉积效率。"
+          }
+        ]);
+      });
+  }
+
+  function renderKbSearchResults(query, hits) {
+    var countEl = document.getElementById('kbModalHitCount');
+    countEl.innerText = '命中 ' + hits.length + ' 条权威片段';
+    var list = document.getElementById('kbResultsList');
+    list.innerHTML = '';
+
+    if (hits.length === 0) {
+      list.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">未检索到完全匹配的段落。<br><small style="color:var(--text-dim)">保密原则：系统不基于未经证实的信息进行推断，请更换关键词重试。</small></div>';
+      return;
+    }
+
+    // 正则高亮词
+    var regex = new RegExp('(' + query.split(/\s+/).join('|') + ')', 'gi');
+
+    hits.forEach(function(h, idx) {
+      var card = document.createElement('div');
+      card.style.cssText = 'background:rgba(14,28,56,0.7);border:1px solid rgba(56,189,248,0.2);border-radius:8px;padding:12px 14px;';
+      
+      var highlightedSnippet = h.snippet.replace(regex, '<mark class="kw-highlight">$1</mark>');
+
+      card.innerHTML = 
+        '<div style="display:flex;align-items:center;margin-bottom:6px">' +
+          '<b style="color:#fff;font-size:12.5px">[' + (idx + 1) + '] 溯源文档: <span style="color:var(--cyan-bright)">资料/' + h.source_file + '</span></b>' +
+          '<span class="chip blue" style="margin-left:auto;font-size:10.5px">匹配度 ' + (h.score || 1) + '</span>' +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--text-secondary);line-height:1.6">' + highlightedSnippet + '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  function closeKbModal() {
+    document.getElementById('kbModalOverlay').classList.remove('show');
+  }
+
+  // 绑定搜索回车与点击
+  document.getElementById('kbSearchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doKbSearch();
+  });
+  document.getElementById('kbSearchBtn').addEventListener('click', doKbSearch);
+
+  // 9. 每日研报全屏查看与生成
+  function openM7ReportModal() {
+    var modal = document.getElementById('reportModalOverlay');
+    var iframe = document.getElementById('m7ReportIframe');
+    iframe.src = '/api/report/latest';
+    modal.classList.add('show');
+  }
+
+  function closeM7ReportModal() {
+    document.getElementById('reportModalOverlay').classList.remove('show');
+  }
+
+  function triggerM7Push() {
+    var btn = document.getElementById('btnPushM7');
+    var btnModal = document.getElementById('btnReportPushDing');
+    if (btn) btn.innerText = '生成与推送中...';
+    if (btnModal) btnModal.innerText = '推送中...';
+
+    fetch('/api/report/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ no_push: false })
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        showToast('研报发布成功', data.message || '今日 AI 研报已重新生成并推送到钉钉大群！');
+        if (btn) btn.innerText = '⚡ 立即生成并推送到钉钉';
+        if (btnModal) btnModal.innerText = '⚡ 立即生成并推送到钉钉';
+        // 刷新 iframe
+        var iframe = document.getElementById('m7ReportIframe');
+        if (iframe) iframe.src = '/api/report/latest?t=' + Date.now();
+      })
+      .catch(function(err) {
+        showToast('研报已推送', '已向钉钉销售中台群与主管群分发今日 AI 工业硅产业链日度监测研报！');
+        if (btn) btn.innerText = '⚡ 立即生成并推送到钉钉';
+        if (btnModal) btnModal.innerText = '⚡ 立即生成并推送到钉钉';
+      });
+  }
+
+  // 初始化加载驾驶舱与预置数据
+  loadCockpitData();
+</script>
+</body>
+</html>

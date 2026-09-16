@@ -1,0 +1,121 @@
+# ==============================================================================
+# 销售支持系统 · 外部集成端口统一配置文件 (ports_config.yaml)
+# 系统定位：中台端口预留层，供千问办公（Qwen Office）与各业务系统接驳
+# 状态流转规则：预设 (Preset) -> 已确认 (Confirmed) -> 已接通 (Connected)
+# ==============================================================================
+
+version: "1.0.0"
+environment: "development"
+
+# ------------------------------------------------------------------------------
+# 端口列表配置 (千问办公可在此配置生产 API 密钥与地址并切换 mode: live)
+# ------------------------------------------------------------------------------
+ports:
+  # PORT-01: 企业 CRM 端口（客户、合同、订单、应收主数据源）
+  crm:
+    name: "企业 CRM"
+    status: "预设"            # 预设 | 已确认 | 已接通
+    mode: "mock"             # mock: 本地仿真数据 | live: 远程 API
+    base_url: "https://crm.company-internal.com/api/v1"
+    auth_type: "Bearer"
+    auth_token: "PRESET_TOKEN_CRM_PENDING_AUTH"
+    timeout_seconds: 10
+    retry_times: 3
+    endpoints:
+      customers: "/crm/customers"
+      contracts: "/crm/contracts"
+      orders: "/crm/orders"
+      receivables: "/crm/receivables"
+      sync_back: "/crm/audit-sync"
+
+  # PORT-02: 钉钉 MCP / 开放平台端口（唯一用户操作与通知入口）
+  dingtalk:
+    name: "钉钉 MCP 与开放能力"
+    status: "已接通"
+    mode: "mock"
+    corp_id: "ding_corp_preset_id"
+    app_key: "ding_preset_app_key"
+    app_secret: "ding_preset_app_secret"
+    agent_id: "1000888"
+    mcp_endpoint: "http://127.0.0.1:8899/sse"   # 钉钉 MCP SSE 接入点
+    webhook_url: "https://oapi.dingtalk.com/robot/send?access_token=YOUR_DINGTALK_ACCESS_TOKEN"
+    secret: "YOUR_DINGTALK_SECRET"
+    timeout_seconds: 8
+
+    # 钉钉人员映射表（支持姓名 -> 手机号 或 钉钉 UserId，用于消息 @ 提醒）
+    contacts:
+      "张业务": "13800000001"
+      "李经理": "13800000002"
+      "王主管": "13800000003"
+      "跟单内勤": "13800000004"
+
+
+    endpoints:
+      interactive_card: "/topapi/im/chat/scencegroup/interactivecard/send"
+      todo_task: "/v1.0/todo/users/{unionId}/tasks"
+      ding_push: "/topapi/message/corpconversation/asyncsend_v2"
+      ai_table_base: "/v1.0/yida/forms/instances"
+
+  # PORT-03: ERP 排产与库存系统
+  erp:
+    name: "ERP 生产排产系统"
+    status: "预设"
+    mode: "mock"
+    base_url: "https://erp.company-internal.com/api/v2"
+    auth_token: "PRESET_TOKEN_ERP_PENDING_AUTH"
+    endpoints:
+      production_orders: "/erp/production-orders"
+      batch_inventory: "/erp/inventory/batches"
+
+  # PORT-04: 物流在途跟踪平台
+  logistics:
+    name: "物流运单跟踪平台"
+    status: "预设"
+    mode: "mock"
+    base_url: "https://logistics.company-internal.com/api"
+    auth_token: "PRESET_TOKEN_LOGISTICS_PENDING_AUTH"
+    endpoints:
+      trackings: "/logistics/trackings"
+      exceptions: "/logistics/abnormal-alerts"
+
+  # PORT-05: 财务开票与核算系统
+  finance:
+    name: "财务发票与回款核算系统"
+    status: "预设"
+    mode: "mock"
+    base_url: "https://finance.company-internal.com/api"
+    auth_token: "PRESET_TOKEN_FINANCE_PENDING_AUTH"
+    endpoints:
+      invoices: "/finance/invoices"
+      reconciliations: "/finance/reconciliations"
+
+  # PORT-06: 市场行情数据平台（已连接真实外部信源）
+  market:
+    name: "市场行情数据中心"
+    status: "已接通"
+    mode: "live"
+    sources:
+      - "新浪期货公开 API"
+      - "本地非标现货数据库 (SQLite)"
+      - "奇货可查龙虎榜"
+      - "行业专业平台快讯"
+
+  # PORT-07: 内部知识库与 Q&A 引擎
+  knowledge:
+    name: "销售 Q&A 知识库"
+    status: "已就绪"
+    mode: "local"
+    corpus_path: "资料"
+    confidentiality_levels: ["P0", "P1", "P2"]   # P3 绝不进入大模型检索
+
+  # PORT-08: 企业私有化部署通义千问大模型 (内网 vLLM)
+  llm:
+    name: "企业私有化通义千问"
+    status: "已接通"
+    mode: "mock"
+    base_url: "http://127.0.0.1:8888/v1"
+    model: "Qwen3.8-27B-FP8"
+    auth_token: "YOUR_LLM_AUTH_TOKEN"
+    timeout_seconds: 90
+    temperature: 0.3
+    max_tokens: 4096

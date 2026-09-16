@@ -1,0 +1,20 @@
+{
+  "system": {
+    "schedule_time": "07:45",
+    "workday_only": true,
+    "max_retries": 3,
+    "retry_interval_minutes": 10
+  },
+  "dingtalk": {
+    "enabled": false,
+    "mock_mode": true,
+    "webhook_url": "https://oapi.dingtalk.com/robot/send?access_token=YOUR_DINGTALK_ACCESS_TOKEN",
+    "secret": "YOUR_DINGTALK_SECRET",
+
+    "recipients": {
+      "groups": [],
+      "individuals": []
+    },
+    "_说明": "P1-05 整改：推送默认关闭(enabled=false)且演练模式(mock_mode=true)。启用真实推送需同时满足：enabled=true、mock_mode=false、webhook_url 为 https 且域名在白名单(oapi.dingtalk.com/api.dingtalk.com/open.dingtalk.com)。webhook_url 与 secret 建议改存 Windows 凭据管理器或环境变量，勿明文留在本文件。"
+  }
+}

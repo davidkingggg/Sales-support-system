@@ -1,0 +1,221 @@
+{
+  "customers": [
+    {
+      "customer_id": "CUST-1001",
+      "name": "晶澳太阳能科技股份有限公司",
+      "short_name": "晶澳科技",
+      "industry": "多晶硅/光伏",
+      "tier": "战略客户",
+      "owner": "余彬",
+      "credit_limit": 50000000.0,
+      "credit_used": 32000000.0,
+      "payment_terms": "月结30天",
+      "status": "活跃",
+      "last_interaction": "2026-09-04 09:15:00"
+    },
+    {
+      "customer_id": "CUST-1002",
+      "name": "通威太阳能（四川）有限公司",
+      "short_name": "通威股份",
+      "industry": "多晶硅/光伏",
+      "tier": "战略客户",
+      "owner": "桂凯",
+      "credit_limit": 80000000.0,
+      "credit_used": 61500000.0,
+      "payment_terms": "款到发货",
+      "status": "活跃",
+      "last_interaction": "2026-09-03 16:20:00"
+    },
+    {
+      "customer_id": "CUST-1003",
+      "name": "新疆大全新能源股份有限公司",
+      "short_name": "新疆大全",
+      "industry": "多晶硅/光伏",
+      "tier": "重点客户",
+      "owner": "桂凯",
+      "credit_limit": 30000000.0,
+      "credit_used": 18500000.0,
+      "payment_terms": "月结45天",
+      "status": "活跃",
+      "last_interaction": "2026-09-04 08:35:00"
+    },
+    {
+      "customer_id": "CUST-1004",
+      "name": "浙江新安化工集团股份有限公司",
+      "short_name": "新安化工",
+      "industry": "有机硅单体",
+      "tier": "重点客户",
+      "owner": "许凯涯",
+      "credit_limit": 20000000.0,
+      "credit_used": 15200000.0,
+      "payment_terms": "月结30天",
+      "status": "活跃",
+      "last_interaction": "2026-09-02 14:00:00"
+    },
+    {
+      "customer_id": "CUST-1005",
+      "name": "苏州世培压铸合金材料有限公司",
+      "short_name": "苏州世培",
+      "industry": "铝合金压铸",
+      "tier": "观察客户",
+      "owner": "高益星",
+      "credit_limit": 5000000.0,
+      "credit_used": 4800000.0,
+      "payment_terms": "定金20%+款到发货",
+      "status": "风险预警",
+      "last_interaction": "2026-09-04 08:40:00"
+    },
+    {
+      "customer_id": "CUST-1006",
+      "name": "云南绿硅科技股份有限公司",
+      "short_name": "云南绿硅",
+      "industry": "多晶硅/光伏",
+      "tier": "重点客户",
+      "owner": "张毅",
+      "credit_limit": 50000000.0,
+      "credit_used": 38600000.0,
+      "payment_terms": "月结45天",
+      "status": "关注预警",
+      "last_interaction": "2026-09-04 10:20:00"
+    },
+    {
+      "customer_id": "CUST-1007",
+      "name": "佛山南海铝业有限公司",
+      "short_name": "佛山南海铝业",
+      "industry": "铝合金压铸",
+      "tier": "重点客户",
+      "owner": "张毅",
+      "credit_limit": 15000000.0,
+      "credit_used": 9200000.0,
+      "payment_terms": "月结30天",
+      "status": "活跃",
+      "last_interaction": "2026-09-04 11:00:00"
+    }
+  ],
+  "contracts": [
+    {
+      "contract_no": "CT-202608-001",
+      "customer_id": "CUST-1001",
+      "customer_name": "晶澳太阳能科技股份有限公司",
+      "sign_date": "2026-08-15",
+      "salesman": "余彬",
+      "amount": 12800000.0,
+      "product_grade": "化学级421#工业硅",
+      "quantity_tons": 1000,
+      "unit_price": 12800.0,
+      "scanned_copy_uploaded": true,
+      "status": "履约中"
+    },
+    {
+      "contract_no": "CT-202608-002",
+      "customer_id": "CUST-1003",
+      "customer_name": "新疆大全新能源股份有限公司",
+      "sign_date": "2026-08-20",
+      "salesman": "桂凯",
+      "amount": 9520000.0,
+      "product_grade": "化学级421#工业硅",
+      "quantity_tons": 800,
+      "unit_price": 11900.0,
+      "scanned_copy_uploaded": true,
+      "status": "履约中"
+    },
+    {
+      "contract_no": "CT-202608-005",
+      "customer_id": "CUST-1005",
+      "customer_name": "苏州世培压铸合金材料有限公司",
+      "sign_date": "2026-08-28",
+      "salesman": "高益星",
+      "amount": 3450000.0,
+      "product_grade": "冶金级553#工业硅",
+      "quantity_tons": 300,
+      "unit_price": 11500.0,
+      "scanned_copy_uploaded": false,
+      "status": "盖章未回传扫描件"
+    }
+  ],
+  "orders": [
+    {
+      "order_no": "SO-20260830-01",
+      "contract_no": "CT-202608-001",
+      "customer_name": "晶澳太阳能科技股份有限公司",
+      "salesman": "余彬",
+      "merchandiser": "华丽桑",
+      "order_date": "2026-08-30",
+      "promised_delivery_date": "2026-09-08",
+      "product_grade": "421#",
+      "quantity_tons": 500,
+      "status": "在途运输",
+      "node_id": "SAL-04"
+    },
+    {
+      "order_no": "SO-20260825-02",
+      "contract_no": "CT-202608-002",
+      "customer_name": "新疆大全新能源股份有限公司",
+      "salesman": "桂凯",
+      "merchandiser": "孙金云",
+      "order_date": "2026-08-25",
+      "promised_delivery_date": "2026-09-10",
+      "product_grade": "421#",
+      "quantity_tons": 800,
+      "status": "分批发运在途",
+      "node_id": "SAL-04"
+    },
+    {
+      "order_no": "SO-20260901-03",
+      "contract_no": "CT-202608-005",
+      "customer_name": "苏州世培压铸合金材料有限公司",
+      "salesman": "高益星",
+      "merchandiser": "徐青",
+      "order_date": "2026-09-01",
+      "promised_delivery_date": "2026-09-05",
+      "product_grade": "553#",
+      "quantity_tons": 100,
+      "status": "已到货客户反馈异常",
+      "node_id": "POST-02"
+    }
+  ],
+  "receivables": [
+    {
+      "receivable_id": "REC-2026-001",
+      "customer_id": "CUST-1001",
+      "customer_name": "晶澳太阳能科技股份有限公司",
+      "salesman": "余彬",
+      "invoice_no": "INV-202608-881",
+      "amount": 6400000.0,
+      "unpaid_amount": 6400000.0,
+      "due_date": "2026-09-07",
+      "promise_date": "2026-09-07",
+      "aging_days": 27,
+      "status": "临期T-3",
+      "node_id": "POST-01"
+    },
+    {
+      "receivable_id": "REC-2026-002",
+      "customer_id": "CUST-1005",
+      "customer_name": "苏州世培压铸合金材料有限公司",
+      "salesman": "高益星",
+      "invoice_no": "INV-202607-332",
+      "amount": 1250000.0,
+      "unpaid_amount": 1250000.0,
+      "due_date": "2026-08-30",
+      "promise_date": "2026-09-03",
+      "aging_days": 35,
+      "status": "逾期超期5天",
+      "node_id": "POST-01"
+    },
+    {
+      "receivable_id": "REC-2026-003",
+      "customer_id": "CUST-1006",
+      "customer_name": "云南绿硅科技股份有限公司",
+      "salesman": "张毅",
+      "invoice_no": "INV-202607-991",
+      "amount": 28600000.0,
+      "unpaid_amount": 28600000.0,
+      "due_date": "2026-08-23",
+      "promise_date": "2026-08-23",
+      "aging_days": 42,
+      "status": "逾期超期12天",
+      "node_id": "POST-01"
+    }
+  ]
+}

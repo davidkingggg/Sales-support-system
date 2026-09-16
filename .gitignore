@@ -1,0 +1,81 @@
+# 培训资料解析件（体积大、静态），不纳入版本控制
+资料/
+
+# 敏感凭据（行情平台账号导出文件等），不纳入版本控制
+M7-扩展能力/Q1-市场行情/Account.txt
+*.secret
+credentials/
+
+# 依赖与临时文件
+node_modules/
+.trash/
+*.log
+# 网站账号凭据（M7 订阅源登录信息，文件名含空格需转义）
+M7-扩展能力/Q1-市场行情/web\ account.txt
+
+# 奇货可查探测：登录态 cookie 与凭据副本，禁止入库
+qhkch_probe/
+
+# Python 字节码缓存
+__pycache__/
+
+# M7-Q3 研报子系统：凭据/数据/日志/报告产物/缓存不入库
+M7-扩展能力/Q3-每日AI研报/config/credentials.json
+M7-扩展能力/Q3-每日AI研报/data/
+M7-扩展能力/Q3-每日AI研报/logs/
+M7-扩展能力/Q3-每日AI研报/reports/
+M7-扩展能力/Q3-每日AI研报/config/*.bak_*
+M7-扩展能力/Q3-每日AI研报/config/latest_cache.json
+
+# 审查整改备份（含整改前含漏洞旧版代码，不入库）
+.backup-m7q3-review-*/
+
+# 内部晨会与日报历史解析脚本（含内部业务与人员信息，不纳入架构库）
+日报优化/
+m7tmp_data/
+
+# 运行时状态缓存（会话内变化，不入库；dingtalk_routes.json 属配置资产，入库）
+data/port_state/daily_dispatched_cache.json
+data/port_state/dingtalk_userid_cache.json
+data/port_state/alert_flow_ledger.json
+data/port_state/m2_poll_watermark.json
+
+# 工具/会话输出目录（非项目交付物）
+outputs/
+spark-output/
+
+# LLM 端口凭据注记（vLLM token，同 Account.txt 口径不入库）
+base api.md
+
+# CRM 操作手册原件（19.9MB 参考件，节点盘点结论已入字典 V1.1，不入库）
+CRM营销业务能力平台操作手册V1.0.docx
+
+# 知识库运行时产物（导入副本/索引/检索流水，M6窗口提请裁定项照此收口）
+data/knowledge/
+data/knowledge_*.json
+data/knowledge_*.jsonl
+
+# 汇报材料与参赛 PPT（包含内部汇报与演讲材料，不纳入架构库）
+汇报PPT/
+
+# 业务 Excel 原始台账与临时文件
+*.xlsx
+*.xls
+~$*.xlsx
+~$*.xls
+
+# 待办暂存与回填中间产物（含真实业务提取项）
+data/backfill_pending.json
+data/backfill_records.json
+data/backfill_*.json
+
+# 内部测试监听脚本与中间产物
+00-总体方案/.集成层监听/
+
+# M7 历史生成的 HTML 研报（体积大，保留核心生成引擎与模板）
+M7-扩展能力/工业硅日度监测_*.html
+
+# 模块临时演示截图与物料
+*/演示物料/
+演示物料/
+

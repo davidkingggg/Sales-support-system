@@ -1,0 +1,10 @@
+{
+  "_comment": "P1-04 合约单一来源：品种→预设主力合约+前缀。换月时只改此处；engine 按同前缀持仓量最大动态识别并提示同步更新本文件。",
+  "contracts": {
+    "si": {"name": "工业硅", "preset": "SI2611", "prefix": "SI", "exchange": "广期所"},
+    "sf": {"name": "硅铁", "preset": "SF2611", "prefix": "SF", "exchange": "郑商所"},
+    "ps": {"name": "多晶硅", "preset": "PS2611", "prefix": "PS", "exchange": "广期所"},
+    "al": {"name": "沪铝", "preset": "AL2610", "prefix": "AL", "exchange": "上期所"},
+    "cu": {"name": "沪铜", "preset": "CU2610", "prefix": "CU", "exchange": "上期所"}
+  }
+}

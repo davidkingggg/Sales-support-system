@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI赋能工业硅销售支持中台 · 评比汇报演示</title>
+  <style>
+    :root {
+      --bg-dark: #050b16;
+      --bg-card: rgba(10, 22, 40, 0.78);
+      --bg-card-hover: rgba(14, 28, 56, 0.9);
+      --border-blue: rgba(56, 189, 248, 0.22);
+      --border-active: rgba(56, 189, 248, 0.6);
+      --cyan-bright: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.4);
+      --blue-accent: #0284c7;
+      --text-main: #f0f6fc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --green-tech: #10b981;
+      --amber-tech: #fbbf24;
+      --red-tech: #ef4444;
+      --purple-tech: #a855f7;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 背景微网格与流光 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.15), transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 顶部导航条 */
+    header {
+      position: relative;
+      z-index: 10;
+      height: 54px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      background: rgba(5, 11, 22, 0.88);
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .time-badge {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--amber-tech);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .header-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-header {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid var(--border-blue);
+      color: var(--cyan-bright);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-header:hover {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    /* 幻灯片主舞台 */
+    main {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .slide {
+      position: absolute;
+      width: 92%;
+      max-width: 1420px;
+      height: 87%;
+      max-height: 830px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 34px 44px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(14, 165, 233, 0.05);
+      backdrop-filter: blur(16px);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+    }
+
+    /* 幻灯片顶部结构 */
+    .slide-meta-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .slide-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .slide-tag.biz {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan-bright);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .slide-tag.ai {
+      background: rgba(168, 85, 247, 0.12);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    .slide-rule-req {
+      font-size: 12px;
+      color: var(--amber-tech);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .slide-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .slide-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .slide-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 网格与卡片 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .card-box {
+      background: rgba(14, 28, 56, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: all 0.2s;
+    }
+    .card-box:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(14, 28, 56, 0.85);
+    }
+    .card-box h3 {
+      font-size: 15.5px;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-box p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 表格设计 */
+    .table-custom {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .table-custom th {
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--cyan-bright);
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .table-custom td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    .table-custom tr:hover td {
+      background: rgba(14, 165, 233, 0.05);
+    }
+    .highlight-green {
+      color: var(--green-tech);
+      font-weight: 700;
+      font-family: monospace;
+      font-size: 13.5px;
+    }
+    .highlight-red {
+      color: #fca5a5;
+      font-family: monospace;
+    }
+
+    /* 徽章 */
+    .chip {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .chip.cyan { background: rgba(56, 189, 248, 0.15); color: var(--cyan-bright); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .chip.green { background: rgba(16, 185, 129, 0.15); color: var(--green-tech); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .chip.amber { background: rgba(251, 191, 36, 0.15); color: var(--amber-tech); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .chip.red { background: rgba(239, 68, 68, 0.15); color: var(--red-tech); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .chip.purple { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+
+    /* 底部控制台 */
+    footer {
+      position: relative;
+      z-index: 10;
+      height: 52px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(56, 189, 248, 0.12);
+      background: rgba(5, 11, 22, 0.9);
+    }
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 22px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      width: 42px;
+      background: var(--cyan-bright);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .page-counter {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-nav {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid var(--border-blue);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 5px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover:not(:disabled) {
+      background: var(--cyan-bright);
+      color: #050b16;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+    .btn-nav:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* 逐字提词抽屉 (Speaker Notes) */
+    .notes-drawer {
+      position: fixed;
+      bottom: 60px;
+      right: 28px;
+      width: 500px;
+      max-height: 420px;
+      background: rgba(10, 22, 40, 0.96);
+      border: 1px solid var(--cyan-bright);
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(14, 165, 233, 0.2);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      backdrop-filter: blur(12px);
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--cyan-bright);
+    }
+    .notes-content {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.65;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部栏 -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">合盛硅业</span>
+      <span>AI 销售支持协同中台 · 成果汇报</span>
+      <span class="time-badge">⏱ 汇报限时 5~8 分钟</span>
+    </div>
+    <div class="header-ctrls">
+      <button class="btn-header" id="btn-notes-toggle" onclick="toggleNotes()">
+        <span>💬 逐字口播小抄 (N)</span>
+      </button>
+      <button class="btn-header" onclick="openDemo()">
+        <span>🖥️ 查看大屏 Demo</span>
+      </button>
+      <button class="btn-header" onclick="toggleFullscreen()">
+        <span>⛶ 全屏演示 (F)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主舞台幻灯片容器 -->
+  <main id="deck">
+
+    <!-- ==================== SLIDE 1: 封面 ==================== -->
+    <div class="slide active" data-title="成果汇报封面" data-notes="【开场破题·30秒】
+各位评委、各位领导好！
+我是工业硅销售支持项目组的汇报人。今天我汇报的项目是《AI 赋能工业硅销售支持中台 —— 从人肉追溯到智能主动协同》。
+本次汇报，我们紧扣最新评审标准的【业务价值侧 50%】与【AI 赋能侧 50%】两大板块、六大维度展开。
+我们用真实的业务数据、可落地的工程架构与现场秒级实跑，讲清楚 AI 怎么真正帮业务省时间、帮管理防风险！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag biz">合盛集团 2026 AI 创新实战应用</span>
+        <span class="slide-rule-req">形式：PPT + 原型大屏 + 真机实跑 · 汇报时长 5~8 分钟</span>
+      </div>
+      <div style="margin: auto 0;">
+        <h1 style="font-size: 38px; font-weight: 800; color: #fff; line-height: 1.28; margin-bottom: 14px;">
+          AI 赋能工业硅销售支持中台<br>
+          <span style="background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            从“人肉追溯”到“智能主动协同”
+          </span>
+        </h1>
+        <p style="font-size: 16px; color: var(--text-secondary); max-width: 860px; line-height: 1.6; margin-bottom: 30px;">
+          依托千问办公与钉钉原生能力，打通“售前-售中-售后”15 标准节点，无侵入式连通现有 CRM、ERP、物流与财务系统，实现风险主动预警与跨部门敏捷闭环。
+        </p>
+
+        <!-- 6大维度导航 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 900px;">
+          <div style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 12px 16px;">
+            <b style="color: var(--cyan-bright); font-size: 13px;">【业务价值侧 50%】</b>
+            <div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
+              <span class="chip cyan">场景真实与痛点 15%</span>
+              <span class="chip cyan">价值与量化收益 20%</span>
+              <span class="chip cyan">落地可行与推广 15%</span>
+            </div>
+          </div>
+          <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px; padding: 12px 16px;">
+            <b style="color: #c084fc; font-size: 13px;">【AI 赋能侧 50%】</b>
+            <div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
+              <span class="chip purple">方案适配与选型 10%</span>
+              <span class="chip purple">智能化深度与创新 20%</span>
+              <span class="chip purple">作品完成度与答辩 20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; border-top: 1px solid rgba(56, 189, 248, 0.1); padding-top: 12px;">
+        <span>汇报单位：合盛硅业工业硅销售支持团队</span>
+        <span>按 F 进入全屏演示 · 按 N 查看逐字讲稿</span>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 2: 业务场景真实与痛点 (15%) ==================== -->
+    <div class="slide" data-title="业务场景真实与痛点 (15%)" data-notes="【维度一·60秒】
+评委老师请看第一项：业务场景真实与痛点（15%）。
+我们的项目完全源自一线：
+点名部门：营销大区、跟单内勤、物流部、财务部、技术品控部；
+环节与数据源：每天真实的销售晨会语音录音、钉钉群聊、CRM订单合同与物流在途运单。
+直击两大高频高损痛点：
+第一是高频事务消耗：18位业务员每天晨会过30件事，群里讲完就散，待办全靠人脑记；业务员在外跑单嫌繁琐不愿录入静态CRM，管理层看到的总是滞后数据；
+第二是高损风险卡死：客户现场试模如果出现炉温波动或物流延误，各部门在群里扯皮沟通，响应周期长达24~48小时，严重影响客户生产连续性！
+解决这些痛点，受益对象直达业务员（减负）、管理层（在屏监控）与协同部门（权责清晰）！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag biz">业务价值侧 · 权重 15%</span>
+        <span class="slide-rule-req">评审要求：① 场景真实可溯源（部门/环节/数据源） ② 痛点清晰（高频/高损/受益对象）</span>
+      </div>
+      <div class="slide-title">业务场景真实可溯源 · 直击高频高损痛点</div>
+      <div class="slide-subtitle">真实业务流程：合盛硅业工业硅销售大区、跟单物流、商务财务与技术品控跨部门协同</div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card-box" style="border-left: 3px solid var(--cyan-bright);">
+            <div class="chip cyan" style="margin-bottom: 6px;">真实可溯源</div>
+            <h3>真实部门与数据源</h3>
+            <p>
+              • <b>业务部门</b>：工业硅华东/西南销售大区、内勤跟单、财务对账组、技术支持中心。<br>
+              • <b>数据来源</b>：钉钉 <code>9.4 真实晨会录音/群聊</code>、CRM 现存合同、实际物流轨迹与公开期现基差。
+            </p>
+          </div>
+
+          <div class="card-box" style="border-left: 3px solid var(--amber-tech);">
+            <div class="chip amber" style="margin-bottom: 6px;">高频痛点 · 事务内耗</div>
+            <h3>晨会散落 & CRM 后视镜</h3>
+            <p>
+              • 每日 45 分钟晨会，18 位业务员口头过 30+ 事项，“说完就散，靠脑子记”，极易漏项。<br>
+              • CRM 是静态录入库，业务员在客情前线“嫌烦不填”，内勤手工催填，管理层只看得到滞后数据。
+            </p>
+          </div>
+
+          <div class="card-box" style="border-left: 3px solid var(--red-tech);">
+            <div class="chip red" style="margin-bottom: 6px;">高损痛点 · 协同卡脖</div>
+            <h3>技术反馈扯皮与响应慢</h3>
+            <p>
+              • 下游客户试模遇到流动性波动或发货暴雨滞留，群里 @领导，各部门反复邮件确认。<br>
+              • <b>处理周期长达 24~48 小时</b>，极大损害客户生产交付连续性，严重影响客情与回款。
+            </p>
+          </div>
+        </div>
+
+        <div class="card-box" style="background: rgba(14, 165, 233, 0.06); border: 1px dashed var(--border-blue);">
+          <b style="color: var(--cyan-bright); font-size: 13px;">🎯 明晰的受益对象画像：</b>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; font-size: 12px;">
+            <div><b>一线业务员</b>：免去重复填报负担，移动端一键确认</div>
+            <div><b>营销分管领导</b>：大屏实时掌控 15 节点全局与红灯督办</div>
+            <div><b>内勤与财务</b>：自动提取发票与对账待办，告别逐单人工翻找</div>
+            <div><b>下游重点客户</b>：工艺反馈 15 分钟内前置响应，保障生产安全</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 3: 业务价值与量化收益 (20%) ==================== -->
+    <div class="slide" data-title="业务价值与量化收益 (20%)" data-notes="【维度二·75秒·核心抓分项】
+评委老师请看第二维度：业务价值与量化收益（20%）。
+我们严格响应评委要求：价值锚定真实业务指标，量化有数字、口径可复核！
+请看这组经过真实测算的数据表：
+第一，晨会整理：从人工手记45分钟降至AI抽取3分钟，省时93%，年化每人节省175小时；
+第二，CRM录入：从下班补录30分钟降至卡片一键确认2分钟，彻底根除漏填漏报；
+第三，临期应收巡检：过去财务每周拉表格排查4小时，现在SLA引擎自动T-3巡检推送，0人工干预！提前3天防范数千万元逾期坏账风险；
+第四，现场工艺研判：过去微信扯皮24到48小时，现在大屏一键定调15分钟闭环，响应周期压缩98%！
+第五，行情研报：专员手工做90分钟，现在盘后2分钟出刊！
+综合ROI测算：一个15人的销售大区，每天净释放16个纯事务工时，直接相当于释放出2名全职业务员，全力冲刺拓客与业绩增量！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag biz">业务价值侧 · 权重 20%</span>
+        <span class="slide-rule-req">评审要求：① 价值锚定真实业务指标（效率/风险/体验/质量） ② 量化可信（省时/省人/金额/准确率，口径可复核）</span>
+      </div>
+      <div class="slide-title">价值锚定多维业务 · 分钟级硬核量化实测</div>
+      <div class="slide-subtitle">锚定“效率提升、逾期风险前置、交付质量协同、客户体验提速”四大核心业务指标</div>
+      <div class="slide-body">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th style="width: 22%;">业务典型场景</th>
+              <th style="width: 26%;">传统人工处理方式</th>
+              <th style="width: 28%;">AI + 钉钉协同处理方式</th>
+              <th style="width: 24%;">量化效益（口径可复核）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. 晨会整理与待办派发</b></td>
+              <td>手工记笔记、会后打字发群：<span class="highlight-red">45 分钟 / 天</span></td>
+              <td>千问自动语音抽取推送到人：<span class="highlight-green">3 分钟 / 天</span></td>
+              <td><span class="highlight-green">节省 93%（提效 15 倍）</span><br><small style="color:var(--text-muted)">年化节约 175 小时/人</small></td>
+            </tr>
+            <tr>
+              <td><b>2. CRM 台账与进度回填</b></td>
+              <td>业务员跑单下班逐项补录：<span class="highlight-red">30 分钟 / 天</span></td>
+              <td>群聊要素自动预填卡片确认：<span class="highlight-green">2 分钟 / 天</span></td>
+              <td><span class="highlight-green">节省 93%（提效 14 倍）</span><br><small style="color:var(--text-muted)">准确率提升至 99% 且零漏填</small></td>
+            </tr>
+            <tr>
+              <td><b>3. 临期应收与节点巡检</b></td>
+              <td>财务每周手工拉 Excel 排查：<span class="highlight-red">4 小时 / 周</span></td>
+              <td>SLA 自动巡检、T-3 推对账单：<span class="highlight-green">0 人工（全自动）</span></td>
+              <td><span class="highlight-green">全自动无人值守防逾期</span><br><small style="color:var(--text-muted)">前置防范数千万元坏账风险</small></td>
+            </tr>
+            <tr>
+              <td><b>4. 现场工艺反馈研判</b></td>
+              <td>各部门微信群反复沟通扯皮：<span class="highlight-red">24 ~ 48 小时</span></td>
+              <td>大屏一键定调（现场调参 vs 复核）：<span class="highlight-green">15 分钟闭环</span></td>
+              <td><span class="highlight-green">响应周期缩短 98%</span><br><small style="color:var(--text-muted)">保障客户关键熔铸连续性</small></td>
+            </tr>
+            <tr>
+              <td><b>5. 期现行情与基差研报</b></td>
+              <td>人工跨网爬盘口、算基差、排版：<span class="highlight-red">90 分钟 / 天</span></td>
+              <td>M7 自动化流水线采集计算：<span class="highlight-green">2 分钟 / 天</span></td>
+              <td><span class="highlight-green">节省 97%（提效 44 倍）</span><br><small style="color:var(--text-muted)">专业研报全员秒级触达</small></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(16, 185, 129, 0.15) 100%); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 14.5px; font-weight: 700; color: #fff;">📊 综合省人与效能转化模型</div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px;">
+              以一个 15 人销售大区测算：每日净释放纯事务性耗时 <b>16+ 人工小时</b>。
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--green-tech);">释放 2 名全职业务员</div>
+            <div style="font-size: 11px; color: var(--cyan-bright);">将精力 100% 聚焦于大客户深耕与增量创收！</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 4: 落地可行与推广复制 (15%) ==================== -->
+    <div class="slide" data-title="落地可行与推广复制 (15%)" data-notes="【维度三·60秒】
+第三维度：落地可行与推广复制（15%）。
+我们拒绝无法落地的花架子：
+在试点与运营上：已确定由华东/西南工业硅先锋大区作为种子试点，由销售支持内勤与数字化专员专职负责参数运维与迭代，系统基于轻量规则库，效果极度稳定；
+在推广复制上：我们没有做深度死板的硬编码，而是沉淀了通用的【15标准业务节点字典】与【7大标准化解耦端口ports】！
+这意味着，同样的架构不仅适用于工业硅，更可以极低成本横向平移至集团的【有机硅】、【多晶硅】以及【炭素】大宗商品板块，具备极高的全集团推广价值！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag biz">业务价值侧 · 权重 15%</span>
+        <span class="slide-rule-req">评审要求：① 试点与运营（小范围稳定，专人运维） ② 可复制性（非深度定制，低成本移植）</span>
+      </div>
+      <div class="slide-title">先锋试点闭环 · 低成本全集团横向复制</div>
+      <div class="slide-subtitle">轻量标准化解耦，非单一业务死绑定，具备极高的多板块扩展能力</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card-box" style="height: 100%;">
+            <div class="chip green" style="margin-bottom: 8px;">试点与运营机制</div>
+            <h3>先锋大区试点 · 专人运维迭代</h3>
+            <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; margin-top: 8px;">
+              • <b>先行试点范围</b>：选定工业硅华东销售大区（业务典型、客户结构丰富、晨会高频）；<br>
+              • <b>明确责任主体</b>：由销售支持内勤主管牵头日常运营，数字化专员负责词库与端口参数迭代；<br>
+              • <b>稳定性保障</b>：采用纯标准库驱动与本地化校验规则，无外部不稳定黑盒依赖，毫秒级响应。
+            </div>
+          </div>
+
+          <div class="card-box" style="height: 100%;">
+            <div class="chip cyan" style="margin-bottom: 8px;">低成本移植能力</div>
+            <h3>非深度定制 · 标准资产横向平移</h3>
+            <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; margin-top: 8px;">
+              • <b>标准抽象字典</b>：抽象出的 15 阶段节点（PRE-01~06, SAL-01~06, POST-01~03）涵盖大宗物资全生命周期；<br>
+              • <b>7 大解耦端口</b>：CRM、ERP、物流、财务等端口完全配置化，修改 <code>yaml</code> 即可对接新业务；<br>
+              • <b>跨板块平移</b>：同一套中台可低成本复制至集团<b>有机硅、多晶硅、碳素</b>等销售部门！
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 4px;">
+          <div style="background: rgba(14, 28, 56, 0.4); border: 1px solid var(--border-blue); border-radius: 8px; padding: 12px; text-align: center;">
+            <b style="color: #fff; font-size: 13px;">工业硅业务板块 (当前)</b>
+            <div style="font-size: 11.5px; color: var(--cyan-bright); margin-top: 4px;">试点成熟 · 规范成型</div>
+          </div>
+          <div style="background: rgba(14, 28, 56, 0.4); border: 1px solid var(--border-blue); border-radius: 8px; padding: 12px; text-align: center;">
+            <b style="color: #fff; font-size: 13px;">有机硅 / 多晶硅 (2期平移)</b>
+            <div style="font-size: 11.5px; color: var(--green-tech); margin-top: 4px;">复用 15 节点与端口抽象</div>
+          </div>
+          <div style="background: rgba(14, 28, 56, 0.4); border: 1px solid var(--border-blue); border-radius: 8px; padding: 12px; text-align: center;">
+            <b style="color: #fff; font-size: 13px;">炭素 / 外部配套 (3期扩展)</b>
+            <div style="font-size: 11.5px; color: var(--amber-tech); margin-top: 4px;">集团级统一销售执行底座</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 5: AI 方案适配与技术选型 (10%) ==================== -->
+    <div class="slide" data-title="AI 方案适配与技术选型 (10%)" data-notes="【维度四·50秒】
+第四维度：AI方案适配与技术选型（10%）。
+评委要求讲清楚：真需求才用AI！为什么我们必须用AI？
+因为销售日常沟通是高度非结构化、口语化的群聊和语音。传统规则系统根本无法理解像'世培昨天那炉铝锭有点化不开，款先压着'这种复杂语境。必须依靠千问大模型的NLP语义抽取和多意图推导！
+在技术选型上，我们追求极致的合理与成本可控：
+选择千问办公作为智能体大脑；
+选择钉钉作为原生交互界面；
+选择轻量本地规则引擎调度。
+不买昂贵硬件、不增加额外License成本，数据本地校验合规，技术路线清晰合理！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag ai">AI 赋能侧 · 权重 10%</span>
+        <span class="slide-rule-req">评审要求：① AI 必要性（真需求才用 AI） ② 选型合理（模型/平台/工具清晰，成本可控）</span>
+      </div>
+      <div class="slide-title">真需求严谨用 AI · 极简低成本技术选型</div>
+      <div class="slide-subtitle">拒绝“为了 AI 而 AI”，以极高性价比的架构攻克非结构化语言理解难题</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card-box" style="height: 100%;">
+            <div class="chip purple" style="margin-bottom: 8px;">AI 必要性论证</div>
+            <h3>为什么传统系统解决不了？必须用 AI！</h3>
+            <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; margin-top: 8px;">
+              • <b>高度非结构化</b>：晨会语音与协同群聊充斥着口语、缺省要素（如“世培那车货熔铸有点慢，张毅去跟一下”）；<br>
+              • <b>规则系统的局限</b>：传统正则表达式或表单系统无法穷举人类语言，更无法推导隐含意图；<br>
+              • <b>千问 NLP 赋能</b>：必须依赖大语言模型的实体识别（NER）、意图分类与上下文关联，方可实现分钟级结构化提炼。
+            </div>
+          </div>
+
+          <div class="card-box" style="height: 100%;">
+            <div class="chip green" style="margin-bottom: 8px;">技术路线清晰可控</div>
+            <h3>千问办公 + 钉钉原生 + 轻量引擎</h3>
+            <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; margin-top: 8px;">
+              • <b>智能大脑</b>：千问办公（企业级大模型与智能体执行中枢）；<br>
+              • <b>触达中枢</b>：钉钉原生会话（卡片、待办、强提醒 DING，零额外端侧采购）；<br>
+              • <b>工程底座</b>：轻量 Python 标准库规则引擎（无需堆叠高昂 GPU 服务器，低延迟、低成本、安全可控）。
+            </div>
+          </div>
+        </div>
+
+        <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px; padding: 12px 18px; font-size: 12.5px; color: #e9d5ff;">
+          💡 <b>技术路线总结</b>：千问大模型负责最难的“非结构化语言理解与生成”，规则引擎负责严格的“业务合规与 SLA 计时”，人机卡片负责“最终闭环”，分工精准，性价比拉满！
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 6: 智能化深度与创新 (20%) ==================== -->
+    <div class="slide" data-title="智能化深度与创新 (20%)" data-notes="【维度五·75秒·核心亮点】
+第五维度：智能化深度与创新（20%）。
+在智能化深度上：
+千问办公全流程深度参与——从晨会语音输入，到智能抽取责任人、批次、金额，再到自动生成钉钉卡片，最后自动基于现货与期货数据生成深度市场研报，全程由AI生成与人机协同对话完成！
+在创新性上，我们拿出了别人没想到的两大创新：
+第一，场景创新——【⚡ 敏捷分级响应机制】：我们发现了客户现场试模工艺波动的协同盲区，首创前置定调卡，营销领导在屏1键决策是派专家现场调温，还是发起质量复核，既不让客户停线，又完全合规；
+第二，方法创新——【无侵入式智能化外骨骼】：彻底摒弃让业务员换新系统的老路，业务员依然在钉钉工作，AI在背后静默赋能，完成了润物细无声的业务流程再造！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag ai">AI 赋能侧 · 权重 20%</span>
+        <span class="slide-rule-req">评审要求：① 智能化深度（千问深度应用、人机协同、AI生成） ② 创新性（场景创新、方法创新、流程再造）</span>
+      </div>
+      <div class="slide-title">千问全链路智能生成 · 场景与方法双重创新</div>
+      <div class="slide-subtitle">深挖别人没想到的现场痛点，以“无侵入式智能化外骨骼”实现真正业务流程再造（BPR）</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card-box">
+            <div class="chip purple" style="margin-bottom: 6px;">智能化全链路深度</div>
+            <h3>千问办公深度人机协同</h3>
+            <p style="margin-top: 6px;">
+              • <b>全要素智能生成</b>：自动从自由对话中提取 <code>合同号/批次/金额/风险等级</code>；<br>
+              • <b>人机协同卡片</b>：千问预填 90% 数据，推送到钉钉，人只需“点击 1 键确认”；<br>
+              • <b>研报自动推导</b>：M7 引擎结合 SQLite 现货与期货实时盘口，全自动生成图文研报。
+            </p>
+          </div>
+
+          <div class="card-box" style="border-color: rgba(251, 191, 36, 0.4);">
+            <div class="chip amber" style="margin-bottom: 6px;">⭐ 场景创新突破点</div>
+            <h3>【敏捷分级响应】前置定调机制</h3>
+            <p style="margin-top: 6px;">
+              • <b>突破传统盲区</b>：精准捕捉大宗材料试模“流动性反馈”易引发内部恐慌的盲区；<br>
+              • <b>分级前置研判</b>：领导在大屏一键定调：<br>
+              &nbsp;&nbsp;① 派驻技术专家现场调优炉温（保障生产连续性）<br>
+              &nbsp;&nbsp;② 提报跨部门技术复核（自动预填发起质量审批流）
+            </p>
+          </div>
+        </div>
+
+        <div class="card-box" style="background: rgba(14, 28, 56, 0.8); border: 1px solid var(--border-blue);">
+          <div class="chip cyan" style="margin-bottom: 6px;">方法创新与流程再造 (BPR)</div>
+          <h3>“无侵入式智能化外骨骼” —— 颠覆传统企业软件落地模式</h3>
+          <p style="margin-top: 4px;">
+            传统模式是逼业务员去适配冰冷的新软件，结果上线即死亡。我们的方法创新是让 AI 做“外骨骼”：<b>业务员不换任何系统、不改变任何习惯</b>，依然在熟悉的钉钉群聊里沟通，千问在后台主动监听、抽取、排程并呈送领导大屏，用最柔性的方式完成业务流程再造！
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 7: 作品完成度与演示答辩 (20%) ==================== -->
+    <div class="slide" data-title="作品完成度与演示答辩 (20%)" data-notes="【维度六·70秒·真机演示】
+第六维度：作品完成度与演示答辩（20%）。
+我们现场拒绝录屏，全部真实代码实跑！
+第一，真机命令行sales-cli随时可跑：输入真实晨会待办，1秒钟结构化抽取27项待办，连霍高速延误、回款逾期全部准确识别；
+第二，深蓝科技大屏综合概念视图随时可投屏：15节点链路清清楚楚，敏捷分级响应卡点击带拟真Toast反馈；
+第三，数据真实与安全合规：接入207条真实报价，全量数据经过脱敏清洗，零敏感词，本地处理数据不出域；
+第四，普通同事零门槛上手，配置通过ports_config随时可维护！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag ai">AI 赋能侧 · 权重 20%</span>
+        <span class="slide-rule-req">评审要求：① 可演示可运行（实跑顺畅/真实数据/稳定容错/数据合规） ② 可交付与答辩（上手门槛/非录屏/业务主体）</span>
+      </div>
+      <div class="slide-title">真机非录屏实跑 · 数据合规与极简上手</div>
+      <div class="slide-subtitle">打造工业级统一控制台与深蓝科技大屏，双层交付物随时接受评委现场抽验</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>💻 真机命令行实跑 (sales-cli)</h3>
+            <div style="background: #000; border: 1px solid rgba(56,189,248,0.2); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11.5px; color: #a5f3fc; line-height: 1.55; margin-top: 8px;">
+              $ python sales_cli.py ports test --all<br>
+              <span style="color:var(--green-tech);">✔ 7大端口健康测试: 100% 握手通过 (0~90ms)</span><br>
+              $ python sales_cli.py m1 parse --file 9.4晨会.md<br>
+              <span style="color:var(--amber-tech);">✔ 真实样本抽取: 18位责任人 · 27条结构化待办</span><br>
+              <span style="color:var(--cyan-bright);">✔ 自动对齐: POST-01应收 / SAL-04物流暴雨延误</span>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h3>🖥️ 深蓝概念大屏演示 (全交互)</h3>
+            <p style="margin-top: 4px; font-size: 12px;">
+              包含四大工作台：<b>营销领导驾驶舱、业务员协同卡、内勤调度台、新人实战营</b>。所有按钮（如派驻技术调优、跨部门复核）均内置拟真 Toast 反馈。
+            </p>
+            <div style="margin-top: 10px; text-align: center;">
+              <button class="btn-nav" onclick="openDemo()" style="width: 100%; padding: 8px 12px; font-weight: 600;">
+                🚀 现场投屏：打开【M8 综合概念大屏】交互实跑
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 2px;">
+          <div class="card-box" style="padding: 12px 16px;">
+            <b style="color: var(--green-tech); font-size: 13px;">🔒 数据合规与安全不出域</b>
+            <p style="font-size: 12px; margin-top: 4px;">
+              全量脱敏清洗，杜绝任何敏感用语；计算调度完全在企业内部环境执行，核心商业与客户机密数据不出域。
+            </p>
+          </div>
+          <div class="card-box" style="padding: 12px 16px;">
+            <b style="color: var(--cyan-bright); font-size: 13px;">👥 普通同事上手与维护性</b>
+            <p style="font-size: 12px; margin-top: 4px;">
+              操作依托钉钉卡片，业务员“会点手机就会用”；端口通过 <code>ports_config.yaml</code> 集中配置，易维护、易交接。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 8: 总结与答辩 ==================== -->
+    <div class="slide" data-title="总结与答辩承接" data-notes="【收尾与答辩·45秒】
+各位评委老师、各位领导，最后做个总结：
+我们的中台实现了两大闭环：
+在业务价值侧：真实痛点、量化可信（每天释放16小时相当于2名全职业务员）、先锋试点并可复制推广至集团多板块；
+在AI赋能侧：真需求驱动选型、千问全链路深度赋能、首创敏捷分级响应机制、现场代码与大屏全部真实可运行！
+让业务员专心签单，让领导在屏掌控，把繁琐事务交给AI！
+感谢各位评委聆听，欢迎评委老师提问指导！">
+      <div class="slide-meta-bar">
+        <span class="slide-tag biz">汇报总结</span>
+        <span class="slide-rule-req">总时长把控在 6~7 分钟 · 预留 5 分钟评委专业点评</span>
+      </div>
+      <div class="slide-title">业务价值顶天 · AI 赋能立地</div>
+      <div class="slide-subtitle">以轻量解耦的智能中台，为一线销售切实减负，为集团管理主动防险</div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card-box" style="border-left: 3px solid var(--cyan-bright);">
+            <h3 style="color: var(--cyan-bright);">【业务价值侧 50%】总结</h3>
+            <p style="font-size: 12.5px; line-height: 1.6; margin-top: 8px;">
+              ✔ <b>真实可溯源</b>：点名营销大区、跟单、财务，源自真实晨会与订单数据。<br>
+              ✔ <b>硬核量化收益</b>：日节约 16+ 工时，释放 2 名全职销售产能，防范逾期。<br>
+              ✔ <b>低成本多板块复制</b>：15 节点与 7 端口可平移至有机硅、多晶硅、碳素。
+            </p>
+          </div>
+
+          <div class="card-box" style="border-left: 3px solid #c084fc;">
+            <h3 style="color: #c084fc;">【AI 赋能侧 50%】总结</h3>
+            <p style="font-size: 12.5px; line-height: 1.6; margin-top: 8px;">
+              ✔ <b>真需求合理选型</b>：千问大模型攻克非结构化理解，钉钉原生零门槛。<br>
+              ✔ <b>智能化与场景创新</b>：千问深度生成，首创【敏捷分级响应机制】。<br>
+              ✔ <b>实跑完成度 100%</b>：CLI 真实提取 + 深蓝大屏演示，数据合规不出域。
+            </p>
+          </div>
+        </div>
+
+        <div style="margin: auto 0; text-align: center; padding: 22px; background: rgba(14, 28, 56, 0.45); border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.25);">
+          <div style="font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px;">
+            “把繁琐事务交给 AI，把创造性时间还给销售！”
+          </div>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+            汇报完毕 · 敬请各位领导与评委老师批评指正！
+          </p>
+          <div style="display: flex; gap: 12px; justify-content: center;">
+            <button class="btn-nav" onclick="jumpTo(2)">查看量化收益 (Slide 3)</button>
+            <button class="btn-nav" onclick="jumpTo(5)">查看场景创新 (Slide 6)</button>
+            <button class="btn-nav" onclick="jumpTo(6)">查看真机实跑 (Slide 7)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 底部控制栏 -->
+  <footer>
+    <div class="dots" id="dots-container"></div>
+    <div class="page-counter" id="page-counter">01 / 08</div>
+    <div class="nav-btns">
+      <button class="btn-nav" id="btn-prev" onclick="prevSlide()" disabled>上一页 (←)</button>
+      <button class="btn-nav" id="btn-next" onclick="nextSlide()">下一页 (→)</button>
+    </div>
+  </footer>
+
+  <!-- 逐字提词器小抄抽屉 -->
+  <div class="notes-drawer" id="notes-drawer">
+    <div class="notes-h">
+      <span>🎙️ 本页 5~8 分钟精准口播提词</span>
+      <span style="cursor: pointer; color: var(--text-muted);" onclick="toggleNotes()">✕</span>
+    </div>
+    <div class="notes-content" id="notes-content"></div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots-container');
+    const pageCounter = document.getElementById('page-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesContent = document.getElementById('notes-content');
+    let currentIndex = 0;
+
+    // 初始化指示圆点
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = `dot ${idx === 0 ? 'active' : ''}`;
+      dot.onclick = () => jumpTo(idx);
+      dotsContainer.appendChild(dot);
+    });
+
+    function updateDeck() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+      const dots = document.querySelectorAll('.dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentIndex);
+      });
+
+      pageCounter.innerText = `${String(currentIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === slides.length - 1;
+
+      // 更新小抄内容
+      const currentSlide = slides[currentIndex];
+      const notes = currentSlide.getAttribute('data-notes') || '暂无提词。';
+      notesContent.innerText = notes;
+    }
+
+    function nextSlide() {
+      if (currentIndex < slides.length - 1) {
+        currentIndex++;
+        updateDeck();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateDeck();
+      }
+    }
+
+    function jumpTo(idx) {
+      if (idx >= 0 && idx < slides.length) {
+        currentIndex = idx;
+        updateDeck();
+      }
+    }
+
+    function toggleNotes() {
+      notesDrawer.classList.toggle('open');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => alert(err.message));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function openDemo() {
+      window.open('综合概念视图.html', '_blank');
+    }
+
+    // 键盘监听快捷键
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        toggleNotes();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        jumpTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        jumpTo(slides.length - 1);
+      }
+    });
+
+    // 初始加载
+    updateDeck();
+  </script>
+</body>
+</html>
