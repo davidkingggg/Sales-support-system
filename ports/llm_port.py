@@ -23,7 +23,7 @@ class LLMConnector(BaseConnector):
         self.model = config.get("model", "Qwen3.8-27B-FP8")
         self.base_url = config.get("base_url", "http://127.0.0.1:8888/v1").rstrip("/")
         self.auth_token = config.get("auth_token", "YOUR_LLM_AUTH_TOKEN")
-        self.timeout = config.get("timeout_seconds", 15)
+        self.timeout = config.get("timeout_seconds", 60)
         self.default_temperature = config.get("temperature", 0.3)
         self.default_max_tokens = config.get("max_tokens", 4096)
 
@@ -55,8 +55,7 @@ class LLMConnector(BaseConnector):
             self.mode = "live"
         if env_url:
             self.base_url = env_url.rstrip("/")
-            if "localhost" in self.base_url or "127.0.0.1" in self.base_url:
-                self.mode = "live"
+            self.mode = "live"
         if env_model:
             self.model = env_model
 
@@ -137,12 +136,10 @@ class LLMConnector(BaseConnector):
 
     def chat(self, prompt: str, system_prompt: Optional[str] = None, 
              temperature: Optional[float] = None, max_tokens: Optional[int] = None,
-             bypass_thinking: bool = True) -> str:
+             bypass_thinking: bool = False) -> str:
         """
         单轮对话文本生成接口。
-        针对本地部署的 Qwen 深度推理模型（QwQ/Qwen3.8 等），默认开启 bypass_thinking：
-        通过 /v1/completions 预置 `<think>\n</think>\n`，规避冗余思考耗时，
-        实现 1~3 秒级业务极速响应；若异常则回退标准 /v1/chat/completions 接口。
+        直连 vLLM /v1/chat/completions 接口，原生支持 Qwen 架构与思维链。
         """
         if self.is_mock():
             return f"[Mock LLM 回复] 针对您的问题：'{prompt[:30]}...'，本地通义千问模拟已完成推理分析。"
@@ -150,38 +147,7 @@ class LLMConnector(BaseConnector):
         # 快速检查端点是否可达，避免无效等待超时
         if not self.is_available():
             return ""
-        if bypass_thinking:
-            try:
-                cmpl_url = f"{self.base_url}/completions"
-                chatml_parts = []
-                if system_prompt:
-                    chatml_parts.append(f"<|im_start|>system\n{system_prompt}<|im_end|>")
-                chatml_parts.append(f"<|im_start|>user\n{prompt}<|im_end|>")
-                chatml_parts.append("<|im_start|>assistant\n<think>\n</think>\n")
-                raw_prompt = "\n".join(chatml_parts)
-                
-                payload = {
-                    "model": self.model,
-                    "prompt": raw_prompt,
-                    "temperature": temperature if temperature is not None else self.default_temperature,
-                    "max_tokens": max_tokens if max_tokens is not None else min(self.default_max_tokens, 1000),
-                    "stop": ["<|im_end|>", "<|endoftext|>"]
-                }
-                headers = {
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.auth_token}"
-                }
-                req = urllib.request.Request(cmpl_url, data=json.dumps(payload).encode("utf-8"), headers=headers)
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    text = data["choices"][0].get("text", "")
-                    if text and text.strip():
-                        return text.strip()
-            except Exception:
-                # 出现网络或参数不兼容时平滑回退
-                pass
 
-        # 2. 回退标准 OpenAI /v1/chat/completions 接口
         url = f"{self.base_url}/chat/completions"
         headers = {
             "Content-Type": "application/json",
@@ -200,79 +166,70 @@ class LLMConnector(BaseConnector):
             "max_tokens": max_tokens if max_tokens is not None else self.default_max_tokens
         }
 
-        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers)
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            msg = data["choices"][0]["message"]
-            content = msg.get("content")
-            if content is None:
-                # 兼容思考模式在极端截断下的输出
-                content = msg.get("reasoning") or ""
-            return content.strip()
+        try:
+            req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers)
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                msg = data["choices"][0]["message"]
+                content = msg.get("content")
+                if not content or not content.strip():
+                    content = msg.get("reasoning") or msg.get("reasoning_content") or ""
+                return content.strip()
+        except Exception as e:
+            return f"[大模型调用异常: {e}]"
 
     def chat_json(self, prompt: str, system_prompt: Optional[str] = None, max_tokens: Optional[int] = None) -> Any:
         """
-        强制要求并解析 JSON 输出。针对 Qwen 推理模型预置 ```json 引导，实现秒级高精度结构化生成。
+        强制要求并解析 JSON 输出。直连 vLLM /v1/chat/completions 并自动提取结构化 JSON。
         """
         if self.is_mock():
             return []
 
-        # 1. 优先尝试 /v1/completions + ChatML 闭合思考并预置 ```json
+        url = f"{self.base_url}/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.auth_token}"
+        }
+        sys_p = (system_prompt or "") + "\n【重要指令】必须严格输出合法 JSON 格式，禁止包含多余废话解释。"
+        messages = [
+            {"role": "system", "content": sys_p},
+            {"role": "user", "content": prompt}
+        ]
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0.1,
+            "max_tokens": max_tokens if max_tokens is not None else 2048,
+            "response_format": {"type": "json_object"}
+        }
+
+        raw = ""
         try:
-            cmpl_url = f"{self.base_url}/completions"
-            sys_p = (system_prompt or "") + "\n【重要指令】必须严格输出合法 JSON 格式，禁止包含多余废话解释。"
-            chatml_parts = []
-            if sys_p:
-                chatml_parts.append(f"<|im_start|>system\n{sys_p}<|im_end|>")
-            chatml_parts.append(f"<|im_start|>user\n{prompt}<|im_end|>")
-            chatml_parts.append("<|im_start|>assistant\n<think>\n</think>\n```json\n")
-            raw_prompt = "\n".join(chatml_parts)
-            
-            payload = {
-                "model": self.model,
-                "prompt": raw_prompt,
-                "temperature": 0.1,
-                "max_tokens": max_tokens if max_tokens is not None else 1800,
-                "stop": ["```", "<|im_end|>", "<|endoftext|>"]
-            }
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.auth_token}"
-            }
-            req = urllib.request.Request(cmpl_url, data=json.dumps(payload).encode("utf-8"), headers=headers)
+            req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers)
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-                text = data["choices"][0].get("text", "").strip()
-                if text:
-                    for cand in (text, text + "}", text + "\n}", text + "]}", text + "\n]"):
-                        try:
-                            return json.loads(cand)
-                        except Exception:
-                            pass
-                    match = re.search(r"(\[.*\]|\{.*\})", text, re.DOTALL)
-                    if match:
-                        try:
-                            return json.loads(match.group(1))
-                        except Exception:
-                            pass
+                msg = data["choices"][0]["message"]
+                raw = msg.get("content") or msg.get("reasoning") or ""
         except Exception:
-            pass
+            # 若不支持 response_format 则平滑回退标准 chat
+            raw = self.chat(prompt, system_prompt=sys_p, temperature=0.1, max_tokens=max_tokens)
 
-        # 2. 回退通用 chat 流程与正则解析
-        sys_p = (system_prompt or "") + "\n【重要指令】必须严格输出合法 JSON 格式，禁止包含任何 Markdown 代码块标签或多余解释。"
-        raw = self.chat(prompt, system_prompt=sys_p, temperature=0.1, max_tokens=max_tokens if max_tokens is not None else 1800, bypass_thinking=True)
-        
         # 清理 Markdown 代码块包裹
         cleaned = re.sub(r"^```(?:json)?\s*", "", raw.strip(), flags=re.MULTILINE)
         cleaned = re.sub(r"```$", "", cleaned.strip(), flags=re.MULTILINE).strip()
         
-        try:
-            return json.loads(cleaned)
-        except Exception:
-            match = re.search(r"(\[.*\]|\{.*\})", raw, re.DOTALL)
-            if match:
+        for cand in (cleaned, raw):
+            try:
+                return json.loads(cand)
+            except Exception:
+                pass
+        match = re.search(r"(\[.*\]|\{.*\})", raw, re.DOTALL)
+        if match:
+            try:
                 return json.loads(match.group(1))
-            raise ValueError(f"大模型返回无法解析为 JSON: {raw[:200]}")
+            except Exception:
+                pass
+        raise ValueError(f"大模型返回无法解析为 JSON: {raw[:200]}")
 
     def extract_tasks_from_memo(self, memo_text: str) -> List[Dict[str, Any]]:
         """

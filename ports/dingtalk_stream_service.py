@@ -70,224 +70,185 @@ def load_env_credentials() -> Dict[str, str]:
     }
 
 
-def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dict[str, str]:
+def retrieve_business_context(query: str) -> str:
     """
-    业务意图路由器：将用户在钉钉群内发送的自然语言路由到 M1~M8 对应的中台能力
-    返回: {"title": str, "markdown": str}
+    智能中台数据检索器 (Auto-RAG):
+    从 CRM、市场行情、SLA工单、知识库中精准抓取与 query 相关的数据事实
     """
-    q = query.strip()
-    q_lower = q.lower()
+    context_blocks = []
+    q_lower = query.lower()
 
-    # 1. 助手身份介绍与名片 (优先响应)
-    if any(k in q_lower for k in ["你是谁", "介绍", "你能做什么", "什么功能", "功能", "介绍一下", "help", "帮助", "?", "？"]):
-        return {
-            "title": "营销AI助手 · 个人名片",
-            "markdown": (
-                f"### 🤖 我是您的企业销售业务支持中台 · 营销AI助手\n\n"
-                f"你好，@{sender_nick}！我是您的 7x24 小时智能销售协同助理。我直连中台数据大脑与大模型：\n\n"
-                f"- **🔍 客户 360° 画像**: 穿透 CRM 信用、授信额度与流失评级（如：`@营销AI助手 晶澳`）\n"
-                f"- **🚨 SLA 红黄灯监控**: 实时扫描应收账款逾期与交付滞留（如：`@营销AI助手 红灯`）\n"
-                f"- **📈 产业链行情研报**: 获取工业硅/有机硅最新盘口与商务谈判挺价建议（如：`@营销AI助手 行情`）\n"
-                f"- **📚 权威技术知识库**: 检索五册行业标准与技术指标（如：`@营销AI助手 知识库 421`）\n"
-                f"- **💬 全能大模型问答**: 支持自由提问、商务邮件起草、市场分析与日常交流！\n\n"
-                f"> 💡 无论是特定业务指令还是自由提问，直接输入即可智能处理。"
-            )
-        }
+    # 1. 客户 CRM 穿透
+    known_customers = [
+        "晶澳", "通威", "隆基", "天合", "阿特斯", "中环", "东方希望", "协鑫", "世培", "绿硅", "润阳"
+    ]
+    matched_cust = None
+    try:
+        from ports import get_port
+        crm = get_port("crm")
+        custs = crm.list_customers()
+        for c in custs:
+            c_name = c.get("name", "")
+            c_short = c.get("short_name", "")
+            c_id = c.get("customer_id", "")
+            if any(k in query for k in [c_name, c_short, c_id]) or any(k in query for k in known_customers if k in c_name):
+                matched_cust = c
+                break
+    except Exception as e:
+        logger.debug(f"CRM 检索跳过: {e}")
 
-    # 2. 自然问候
-    if any(k in q_lower for k in ["你好", "您好", "在吗", "在不在", "hi", "hello", "早", "早上好", "下午好"]):
-        return {
-            "title": "营销AI助手",
-            "markdown": (
-                f"### 🤖 营销AI助手\n\n"
-                f"你好呀，@{sender_nick}！营销AI助手随时为您待命。\n\n"
-                f"今天有什么销售支持需要我协助吗？您可以直接问我：\n"
-                f"- 查客户信用与画像（如：`查客户 晶澳`）\n"
-                f"- 看今日硅价行情与谈判建议（如：`行情`）\n"
-                f"- 扫描超期工单与应收账款（如：`红灯`）\n"
-                f"- 或直接与我交流任何业务与日常问题！"
-            )
-        }
+    if matched_cust:
+        limit = matched_cust.get("credit_limit", 0)
+        used = matched_cust.get("credit_used", 0)
+        rate = round(used / limit * 100, 1) if limit > 0 else 0.0
+        risk_level = "正常" if rate < 75 else ("关注预警" if rate < 90 else "高风险")
+        context_blocks.append(
+            f"【中台 CRM 客户档案】\n"
+            f"- 客户名称: {matched_cust.get('name')}\n"
+            f"- 战略评级: {matched_cust.get('tier', '战略客户')} | 所属行业: {matched_cust.get('industry', '制造业')}\n"
+            f"- 授信总额: ¥{limit:,.2f} | 已用信: ¥{used:,.2f} (用信率: {rate}%)\n"
+            f"- 风险状态: {risk_level} | 结算条款: {matched_cust.get('payment_terms', '月结30天')}\n"
+            f"- 责任业务员: {matched_cust.get('owner', '待分配')}\n"
+            f"- 上次互动: {matched_cust.get('last_interaction', '近期')}"
+        )
 
-    # 2. 客户 360 画像穿透
-    known_customers = ["晶澳", "通威", "隆基", "天合", "阿特斯", "中环", "东方希望", "协鑫", "世培", "绿硅", "润阳"]
-    is_cust_query = (
-        any(k in q for k in ["查客户", "客户画像", "画像", "客户", "用信", "流失"])
-        or any(name in q for name in known_customers)
-    )
-    if is_cust_query:
-        target = q
-        for prefix in ["查客户", "客户画像", "画像", "查询", "客户", "情况", "分析", "档案"]:
-            target = target.replace(prefix, "").strip()
-        if not target:
-            for name in known_customers:
-                if name in q:
-                    target = name
-                    break
-        if not target:
-            target = "晶澳"
-
-        try:
-            from ports import get_port
-            crm = get_port("crm")
-            custs = crm.list_customers()
-
-            matched = None
-            for c in custs:
-                if target in c.get("name", "") or target in c.get("short_name", "") or target == c.get("customer_id", ""):
-                    matched = c
-                    break
-
-            if matched:
-                limit = matched.get("credit_limit", 0)
-                used = matched.get("credit_used", 0)
-                rate = round(used / limit * 100, 1) if limit > 0 else 0.0
-                risk_level = "正常" if rate < 75 else ("关注预警" if rate < 90 else "高风险")
-                suggest = "优质档" if rate < 75 else ("标准档" if rate < 90 else "严控档")
-
-                return {
-                    "title": f"客户画像: {matched.get('name')}",
-                    "markdown": (
-                        f"### 🏢 客户 360° 全景画像 · {matched.get('name')}\n\n"
-                        f"- **🎯 战略分级**: `{matched.get('tier', '普通客户')}` ｜ **所属行业**: {matched.get('industry', '制造业')}\n"
-                        f"- **👤 责任业务员**: `{matched.get('owner', '待分配')}`\n"
-                        f"- **💳 授信额度**: ¥{limit:,.2f} ｜ **已用信**: ¥{used:,.2f} (**用信率 {rate}%**)\n"
-                        f"- **⏱️ 结算条款**: {matched.get('payment_terms', '款到发货')}\n"
-                        f"- **⚠️ 流失风险评级**: **{risk_level}**\n"
-                        f"- **🛡️ 中台信用建议**: `{suggest}`\n\n"
-                        f"> 📌 上次业务互动时间: {matched.get('last_interaction', '暂无')}"
-                    )
-                }
-            else:
-                return {
-                    "title": "未找到匹配客户",
-                    "markdown": f"⚠️ 未检索到包含“**{target}**”的客户档案，请核对企业全称或简写（如：晶澳科技、通威股份、苏州世培、云南绿硅）。"
-                }
-        except Exception as e:
-            return {"title": "查询异常", "markdown": f"查询客户画像出现系统异常: {str(e)}"}
-
-    # 3. SLA 红灯单据扫描
-    if any(k in q for k in ["红灯", "sla", "预警", "逾期", "催收", "报警"]):
-        try:
-            from cli.commands.m2 import scan_all_sla_rules
-            alerts = scan_all_sla_rules()
-            reds = [a for a in alerts if a.get("severity") == "red" or "红灯" in a.get("level", "")]
-            ambers = [a for a in alerts if a not in reds]
-
-            md_lines = [
-                f"### 🚨 销售协同 SLA 异常扫描报告\n",
-                f"中台引擎当前侦测到 **{len(reds)}** 项红灯超期、**{len(ambers)}** 项临期预警：\n"
-            ]
-
-            for i, r in enumerate(reds[:4], 1):
-                md_lines.append(
-                    f"**{i}. 🔴 [{r.get('rule_id', 'RM-01')}] {r.get('customer', '重要事项')}**\n"
-                    f"  - **责任人**: `{r.get('owner', '业务员')}` ｜ **阶段**: {r.get('stage_name', '售中')}\n"
-                    f"  - **风险详情**: {r.get('detail', 'SLA履约超时')}\n"
-                    f"  - **建议动作**: {r.get('action', '尽快跟进')}\n"
-                )
-
-            if not reds:
-                md_lines.append("🎉 恭喜！当前无任何红灯阻塞单据，业务流程运转良好。")
-
-            md_lines.append("\n> 💡 请对应业务员立即登录销售支持中台完成单据闭环。")
-            return {
-                "title": f"SLA 预警 ({len(reds)}项红灯)",
-                "markdown": "\n".join(md_lines)
-            }
-        except Exception as e:
-            return {"title": "扫描异常", "markdown": f"执行 SLA 规则扫描失败: {str(e)}"}
-
-    # 4. 行情与日度研报
-    if any(k in q for k in ["研报", "行情", "硅价", "基差", "期货", "盘口", "价格"]):
+    # 2. 市场行情与价格
+    market_keywords = ["行情", "价格", "硅价", "基差", "期货", "现货", "421", "553", "441", "3303", "dmc", "硅铁", "盘面", "涨", "跌", "报价"]
+    if any(k in q_lower for k in market_keywords):
         try:
             from ports import get_port
             mkt = get_port("market")
             snap = mkt.get_latest_market_snapshot()
             summary = snap.get("summary", {})
-            sample_spot = snap.get("sample_spot") or {}
-
-            spot_date = summary.get("latest_spot_date", "今日")
-            spot_count = snap.get("spot_records_count", 0)
-            spot_name = sample_spot.get("variety", "工业硅421#")
-            spot_price = sample_spot.get("price", 9200)
-
-            return {
-                "title": "M7 产业行情与 AI 决策早报",
-                "markdown": (
-                    f"### 📊 工业硅/有机硅产业链 · 行情与 AI 决策早报\n\n"
-                    f"- **现货最新采集日期**: `{spot_date}` (收录 **{spot_count}** 条现货与盘口数据)\n"
-                    f"- **标杆现货品类**: `{spot_name}` 现货参考均价: **¥{spot_price:,.0f} 元/吨**\n"
-                    f"- **期现基差状态**: 现货升水结构稳定，现货均价坚挺\n"
-                    f"- **开工率监控**: 西北主产区 53.4% 保持高开工，西南地区开工偏低\n\n"
-                    f"**💡 AI 商务谈判建议**：\n"
-                    f"1. **工业硅 441#**: 建议业务员保持挺价基调，高品级价差未见收窄；\n"
-                    f"2. **有机硅 DMC**: 下游按需点价，推荐推行基差点价锁定长期订单；\n"
-                    f"3. **期货套保参考**: 当前基差窗口适宜锁定长协折扣。\n\n"
-                    f"> 📄 完整全景 HTML 图表可登录 Web 驾驶舱 `/api/m7/latest` 查看。"
-                )
-            }
+            sample_spot = snap.get("sample_spot", {})
+            context_blocks.append(
+                f"【中台产业链市场行情动态】\n"
+                f"- 最新现货日期: {summary.get('latest_spot_date', '最新')}\n"
+                f"- 标杆品种现货均价 ({sample_spot.get('variety', '工业硅421#')}): ¥{sample_spot.get('price', 9200):,.0f} 元/吨\n"
+                f"- 期现基差结构: 现货升水结构稳固，高品级价差挺价意愿强\n"
+                f"- 主产区开工率: 西北主产区约 53.4% 高开工，西南低开工"
+            )
         except Exception as e:
-            return {"title": "研报获取异常", "markdown": f"获取行情研报失败: {str(e)}"}
+            logger.debug(f"行情检索跳过: {e}")
 
-    # 5. 销售知识库检索 (M6)
-    if any(k in q for k in ["知识库", "指标", "标准", "规范", "421", "553", "441", "牌号"]):
+    # 3. SLA 红灯与逾期预警
+    sla_keywords = ["红灯", "预警", "逾期", "sla", "催收", "欠款", "滞留", "异常", "超期"]
+    if any(k in q_lower for k in sla_keywords):
+        try:
+            from cli.commands.m2 import scan_all_sla_rules
+            alerts = scan_all_sla_rules()
+            reds = [a for a in alerts if a.get("severity") == "red" or "红灯" in a.get("level", "")]
+            ambers = [a for a in alerts if a not in reds]
+            alert_items = []
+            for r in reds[:3]:
+                alert_items.append(f"  * 🔴 [{r.get('rule_id')}] {r.get('customer')}: {r.get('detail')} (责任人: {r.get('owner')})")
+            context_blocks.append(
+                f"【中台 SLA 流程风控扫描】\n"
+                f"- 当前红灯阻塞事项: {len(reds)} 项；临期黄灯预警: {len(ambers)} 项\n" +
+                ("\n".join(alert_items) if alert_items else "  * 当前各流程单据履约正常，无严重红灯。")
+            )
+        except Exception as e:
+            logger.debug(f"SLA 检索跳过: {e}")
+
+    # 4. 知识库 RAG
+    kb_keywords = ["指标", "标准", "规范", "合同", "流程", "牌号", "国标", "微量元素", "铁", "铝", "钙", "水分"]
+    if any(k in q_lower for k in kb_keywords) or (not matched_cust and len(query) >= 4):
         try:
             from ports import get_port
             kb = get_port("knowledge")
-            clean_q = q
-            for p in ["知识库", "查询", "检索", "查"]:
-                clean_q = clean_q.replace(p, "").strip()
-            hits = kb.query(clean_q or "421指标", top_k=2)
-
+            hits = kb.query(query, top_k=2)
             if hits:
-                snippets = []
+                kb_items = []
                 for h in hits:
-                    snippets.append(f"📖 **出处**: `{h.get('source_file')}`\n>{h.get('snippet')}\n")
-
-                return {
-                    "title": f"知识库检索: {clean_q or '421指标'}",
-                    "markdown": (
-                        f"### 📚 销售 Q&A 知识库检索结果\n\n"
-                        f"**检索问题**: “{clean_q or '421指标'}”\n\n" +
-                        "\n".join(snippets) +
-                        "\n> 💡 更多行业标准与合规模板可随时在群内咨询。"
-                    )
-                }
+                    snippet = h.get('snippet', '').strip().replace('\n', ' ')
+                    kb_items.append(f"  * 来源《{h.get('source_file')}》: {snippet[:150]}")
+                context_blocks.append("【中台销售知识库与技术标准资料】\n" + "\n".join(kb_items))
         except Exception as e:
-            logger.warning(f"知识库查询失败: {e}")
+            logger.debug(f"知识库检索跳过: {e}")
 
-    # 6. 大模型处理通道 (PORT-08)
+    return "\n\n".join(context_blocks)
+
+
+def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dict[str, str]:
+    """
+    业务意图路由器与大模型中枢：
+    通过本地大模型 (Qwen3.8-27B-FP8) 结合中台 Auto-RAG 实时数据，支持全场景销售协同
+    返回: {"title": str, "markdown": str}
+    """
+    q = query.strip()
+    q_lower = q.lower()
+
+    # 0. 极简快捷指令：帮助名片
+    if q_lower in ["help", "帮助", "?", "？", "/help", "你是谁", "介绍", "你能做什么", "什么功能"]:
+        return {
+            "title": "营销AI助手 · 功能全景",
+            "markdown": (
+                f"### 🤖 营销AI助手 · 智能销售协同大脑\n\n"
+                f"你好，@{sender_nick}！我是直连企业中台与私有化大模型的 7x24 小时智能销售协同助理。\n\n"
+                f"**💡 您可以随时 @ 我咨询任何需求，例如**：\n"
+                f"- 🏢 **客户 360 画像与风控**: `@营销AI助手 晶澳客户情况与风控建议`\n"
+                f"- 📈 **产业链行情与决策**: `@营销AI助手 今天421工业硅行情如何，怎么给客户报价？`\n"
+                f"- 🚨 **SLA 履约超期监控**: `@营销AI助手 有哪些红灯逾期单据需要催收？`\n"
+                f"- 📚 **技术标准与牌号规范**: `@营销AI助手 421和553在微量元素上的国标区别？`\n"
+                f"- ✍️ **商务沟通与公文起草**: `@营销AI助手 帮我给隆基写一封关于月结账期的商务洽谈邮件`\n"
+                f"- 💬 **全能行业分析与自由交流**: 随意提问，大模型全天候实时解答！\n\n"
+                f"> 🚀 算力引擎：公司服务器内网私有化 `Qwen3.8-27B-FP8`"
+            )
+        }
+
+    # 1. 自动执行 Auto-RAG 中台数据事实检索
+    business_context = retrieve_business_context(q)
+
+    # 2. 本地大模型统一推理通道 (PORT-08)
     try:
         from ports import get_port
         llm = get_port("llm")
         if llm.is_available():
             system_prompt = (
-                f"你是企业销售支持中台专属的【营销AI助手】。当前正在钉钉群聊中与业务伙伴 @{sender_nick} 交流。\n"
-                "你可以协助销售日常沟通、撰写商务邮件、分析硅材料与光伏行业趋势、解答业务与技术疑问，也可以进行友好亲切的闲聊。\n"
-                "回复要求：专业、高效、精炼、客观，适当使用 Emoji 与清晰的 Markdown 排版。"
+                f"你是企业销售业务支持中台专属的【营销AI助手】。你具备扎实的工业硅/有机硅/多晶硅产业链专业知识、市场分析能力、销售风控经验与商务沟通技巧。\n"
+                f"当前正在钉钉企业群聊中，为业务伙伴 @{sender_nick} 实时提供专业协同。\n\n"
+                "【重要指令】请直接面向用户输出最终中文回答，严禁在回复中输出思考过程或草稿，直接输出结构清晰、要点明确的业务建议与解答。\n\n"
             )
-            llm_reply = llm.chat(prompt=q, system_prompt=system_prompt)
-            if llm_reply and llm_reply.strip():
+            if business_context:
+                system_prompt += (
+                    f"【系统实时检索到的企业中台数据事实（供你结合分析）】：\n"
+                    f"{business_context}\n\n"
+                )
+            system_prompt += (
+                "【回复准则】：\n"
+                "1. 全能支持：无论是数据查询、风控测算、商务公文起草、价格推演、技术答疑，还是日常工作交流，均给予专业、精炼、切实可行的回答；\n"
+                "2. 深度融入中台数据：若提供了中台数据，请直接引用并给出针对性的商业洞察与风险控制建议；若无需中台数据，直接根据你的专业知识严谨解答；\n"
+                "3. 排版美观：控制在 150~350 字精炼篇幅内，使用 Markdown 结构化输出（重点加粗、项目列表、适量 Emoji），便于手机端钉钉快速阅读。"
+            )
+
+            llm_reply = llm.chat(prompt=q, system_prompt=system_prompt, max_tokens=2048)
+            if llm_reply and llm_reply.strip() and not llm_reply.startswith("[大模型调用异常"):
+                title_summary = q[:15] if len(q) <= 15 else q[:15] + "..."
                 return {
-                    "title": "营销AI助手",
-                    "markdown": f"### 🤖 营销AI助手\n\n{llm_reply.strip()}\n\n> 💡 由企业大模型驱动"
+                    "title": f"营销AI助手 · {title_summary}",
+                    "markdown": f"### 🤖 营销AI助手\n\n{llm_reply.strip()}\n\n---\n> 💡 由公司本地大模型 `Qwen3.8-27B-FP8` 实时驱动"
                 }
     except Exception as e:
-        logger.warning(f"大模型推理调用异常: {e}")
+        logger.warning(f"大模型中枢调用异常: {e}")
 
-    # 兜底智能回复 (未开启本地大模型时的离线助手回复)
+    # 3. 兜底回退 (若本地大模型偶然不可用)
+    if business_context:
+        return {
+            "title": f"中台数据查询 · {q[:10]}",
+            "markdown": f"### 🏢 企业中台实时业务数据\n\n{business_context}\n\n> ⚠️ 本地大模型暂时离线，已为您直出中台原始业务事实。"
+        }
+
     return {
         "title": "营销AI助手",
         "markdown": (
             f"### 🤖 营销AI助手\n\n"
             f"收到您的咨询：“**{q}**”。\n\n"
-            f"我是中台营销AI助手，您可以向我直接发起以下业务穿透：\n"
-            f"- 🔍 **查客户信用画像**: 如 `@营销AI助手 晶澳`\n"
-            f"- 🚨 **扫描红黄灯工单**: 如 `@营销AI助手 红灯`\n"
-            f"- 📈 **获取产业行情早报**: 如 `@营销AI助手 行情`\n"
-            f"- 📚 **检索行业标准指标**: 如 `@营销AI助手 知识库 421`\n\n"
-            f"> 💡 提示：当前本地大模型端点 (`http://127.0.0.1:8888/v1`) 未检测到运行进程。启动本地 vLLM/Ollama 服务或在 `.env` 中配置 `LLM_API_KEY`，即可开启无限自由深度思考！"
+            f"您可以随时向我发起：\n"
+            f"- 🏢 **查客户画像**: 如 `@营销AI助手 晶澳`\n"
+            f"- 🚨 **SLA红灯扫描**: 如 `@营销AI助手 红灯`\n"
+            f"- 📈 **产业链行情**: 如 `@营销AI助手 行情`\n"
+            f"- 📚 **标准与指标**: 如 `@营销AI助手 421指标`\n"
+            f"- ✍️ **商务起草与问答**: 任意问题自由交流！"
         )
     }
 
@@ -347,26 +308,33 @@ def start_stream_listener():
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 异步并发执行：将计算与网络IO放入线程池，保证高并发不阻塞
-                result = await asyncio.to_thread(execute_chatbot_intent, raw_text, sender_nick=sender)
-
-                def do_send_reply():
+                # 异步并发执行：立刻确认 WebSocket ACK，在后台任务中执行大模型推理并发送卡片
+                async def _async_handle_and_reply():
                     try:
-                        self.reply_markdown(
-                            title=result["title"],
-                            text=result["markdown"],
-                            incoming_message=incoming_message
-                        )
-                        logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
-                    except Exception as ex_md:
-                        logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
-                        try:
-                            self.reply_text(result["markdown"], incoming_message)
-                            logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
-                        except Exception as ex_txt:
-                            logger.error(f"reply_text 降级亦失败: {ex_txt}")
+                        result = await asyncio.to_thread(execute_chatbot_intent, raw_text, sender_nick=sender)
 
-                await asyncio.to_thread(do_send_reply)
+                        def do_send_reply():
+                            try:
+                                self.reply_markdown(
+                                    title=result["title"],
+                                    text=result["markdown"],
+                                    incoming_message=incoming_message
+                                )
+                                logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
+                            except Exception as ex_md:
+                                logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
+                                try:
+                                    self.reply_text(result["markdown"], incoming_message)
+                                    logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
+                                except Exception as ex_txt:
+                                    logger.error(f"reply_text 降级亦失败: {ex_txt}")
+
+                        await asyncio.to_thread(do_send_reply)
+                    except Exception as ex_bg:
+                        logger.error(f"后台大模型推理与回复异常: {ex_bg}", exc_info=True)
+
+                # 将回复任务交给后台协程，确保当前 WebSocket 消息秒级 Ack，避免重发与超时
+                asyncio.create_task(_async_handle_and_reply())
 
                 return AckMessage.STATUS_OK, 'OK'
             except Exception as e:
