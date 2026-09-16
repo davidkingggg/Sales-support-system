@@ -95,18 +95,27 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
         }
 
     # 2. 客户 360 画像穿透
-    if any(k in q for k in ["查客户", "客户画像", "画像", "客户", "用信", "流失"]):
+    known_customers = ["晶澳", "通威", "隆基", "天合", "阿特斯", "中环", "东方希望", "协鑫", "世培", "绿硅", "润阳"]
+    is_cust_query = (
+        any(k in q for k in ["查客户", "客户画像", "画像", "客户", "用信", "流失"])
+        or any(name in q for name in known_customers)
+    )
+    if is_cust_query:
         target = q
-        for prefix in ["查客户", "客户画像", "画像", "客户"]:
+        for prefix in ["查客户", "客户画像", "画像", "查询", "客户", "情况", "分析", "档案"]:
             target = target.replace(prefix, "").strip()
+        if not target:
+            for name in known_customers:
+                if name in q:
+                    target = name
+                    break
         if not target:
             target = "晶澳"
 
         try:
-            from ports.crm_port import CRMConnector
             from ports import get_port
             crm = get_port("crm")
-            custs = crm.get_customers()
+            custs = crm.list_customers()
 
             matched = None
             for c in custs:
@@ -175,20 +184,25 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
             return {"title": "扫描异常", "markdown": f"执行 SLA 规则扫描失败: {str(e)}"}
 
     # 4. 行情与日度研报
-    if any(k in q for k in ["研报", "行情", "硅价", "基差", "期货"]):
+    if any(k in q for k in ["研报", "行情", "硅价", "基差", "期货", "盘口", "价格"]):
         try:
             from ports import get_port
             mkt = get_port("market")
-            data = mkt.get_realtime_market()
-            quotes = data.get("quotes", [])
-            si_quote = next((x for x in quotes if "工业硅" in x.get("name", "") or "SI" in x.get("symbol", "")), None)
+            snap = mkt.get_latest_market_snapshot()
+            summary = snap.get("summary", {})
+            sample_spot = snap.get("sample_spot") or {}
 
-            si_info = f"主力收盘: ¥{si_quote.get('price', 8450)} ({si_quote.get('change_pct', '+0.5%')})" if si_quote else "主力合约价格平稳"
+            spot_date = summary.get("latest_spot_date", "今日")
+            spot_count = snap.get("spot_records_count", 0)
+            spot_name = sample_spot.get("variety", "工业硅421#")
+            spot_price = sample_spot.get("price", 9200)
+
             return {
                 "title": "M7 产业行情与 AI 决策早报",
                 "markdown": (
                     f"### 📊 工业硅/有机硅产业链 · 行情与 AI 决策早报\n\n"
-                    f"- **广期所工业硅主力**: {si_info}\n"
+                    f"- **现货最新采集日期**: `{spot_date}` (收录 **{spot_count}** 条现货与盘口数据)\n"
+                    f"- **标杆现货品类**: `{spot_name}` 现货参考均价: **¥{spot_price:,.0f} 元/吨**\n"
                     f"- **期现基差状态**: 现货升水结构稳定，现货均价坚挺\n"
                     f"- **开工率监控**: 西北主产区 53.4% 保持高开工，西南地区开工偏低\n\n"
                     f"**💡 AI 商务谈判建议**：\n"
@@ -202,28 +216,31 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
             return {"title": "研报获取异常", "markdown": f"获取行情研报失败: {str(e)}"}
 
     # 5. 销售知识库检索 (M6)
-    try:
-        from ports import get_port
-        kb = get_port("knowledge")
-        clean_q = q.replace("知识库", "").replace("查询", "").strip()
-        hits = kb.search(clean_q or "421指标", limit=2)
+    if any(k in q for k in ["知识库", "指标", "标准", "规范", "421", "553", "441", "牌号"]):
+        try:
+            from ports import get_port
+            kb = get_port("knowledge")
+            clean_q = q
+            for p in ["知识库", "查询", "检索", "查"]:
+                clean_q = clean_q.replace(p, "").strip()
+            hits = kb.query(clean_q or "421指标", top_k=2)
 
-        if hits:
-            snippets = []
-            for h in hits:
-                snippets.append(f"📖 **出处**: `{h.get('source_file')}`\n>{h.get('snippet')}\n")
+            if hits:
+                snippets = []
+                for h in hits:
+                    snippets.append(f"📖 **出处**: `{h.get('source_file')}`\n>{h.get('snippet')}\n")
 
-            return {
-                "title": f"知识库检索: {clean_q}",
-                "markdown": (
-                    f"### 📚 销售 Q&A 知识库检索结果\n\n"
-                    f"**检索问题**: “{clean_q}”\n\n" +
-                    "\n".join(snippets) +
-                    "\n> 💡 更多行业标准与合规模板可随时在群内咨询。"
-                )
-            }
-    except Exception:
-        pass
+                return {
+                    "title": f"知识库检索: {clean_q or '421指标'}",
+                    "markdown": (
+                        f"### 📚 销售 Q&A 知识库检索结果\n\n"
+                        f"**检索问题**: “{clean_q or '421指标'}”\n\n" +
+                        "\n".join(snippets) +
+                        "\n> 💡 更多行业标准与合规模板可随时在群内咨询。"
+                    )
+                }
+        except Exception as e:
+            logger.warning(f"知识库查询失败: {e}")
 
     # 兜底通用回复
     return {
