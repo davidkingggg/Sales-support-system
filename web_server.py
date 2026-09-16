@@ -23,6 +23,7 @@ import glob
 import json
 import mimetypes
 import threading
+import subprocess
 import webbrowser
 from http import HTTPStatus
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -637,24 +638,87 @@ def create_server(host: str = "127.0.0.1", start_port: int = 8866, max_attempts:
     raise RuntimeError(f"未能绑定可用端口: {start_port} ~ {start_port + max_attempts - 1} 均被占用！")
 
 
-def start_gui_server(host: str = "127.0.0.1", port: int = 8866, open_browser: bool = True, blocking: bool = True):
+def check_stream_service_running() -> Optional[int]:
+    """检查 dingtalk_stream_service.py 是否已经在系统中运行，返回其 PID，若未运行则返回 None"""
+    if sys.platform == "win32":
+        try:
+            cmd = 'Get-CimInstance Win32_Process -Filter "CommandLine LIKE \'%dingtalk_stream_service.py%\'" | Select-Object -ExpandProperty ProcessId'
+            res = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=4)
+            current_pid = str(os.getpid())
+            for line in res.stdout.strip().splitlines():
+                p = line.strip()
+                if p and p.isdigit() and p != current_pid:
+                    return int(p)
+        except Exception:
+            pass
+    else:
+        try:
+            res = subprocess.run(["pgrep", "-f", "dingtalk_stream_service.py"], capture_output=True, text=True, timeout=3)
+            current_pid = str(os.getpid())
+            for line in res.stdout.strip().splitlines():
+                p = line.strip()
+                if p and p.isdigit() and p != current_pid:
+                    return int(p)
+        except Exception:
+            pass
+    return None
+
+
+def launch_stream_service() -> Optional[subprocess.Popen]:
+    """启动 dingtalk_stream_service.py 后台守护进程"""
+    existing_pid = check_stream_service_running()
+    if existing_pid:
+        return None
+    script_path = os.path.join(BASE_DIR, "ports", "dingtalk_stream_service.py")
+    if not os.path.exists(script_path):
+        return None
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, script_path],
+            cwd=BASE_DIR,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+        return proc
+    except Exception as e:
+        print(f"联动启动钉钉Stream服务异常: {e}")
+        return None
+
+
+def start_gui_server(host: str = "127.0.0.1", port: int = 8866, open_browser: bool = True, blocking: bool = True, start_stream_bot: bool = True):
     """
     启动本地 Web 驾驶舱与统一 API 网关服务
+    - 联动启动/守护钉钉企业机器人双向通信长连接服务 (Stream 模式)
     - 运行在 ThreadingHTTPServer 上，支持并发
     - 自动打开浏览器直达驾驶舱大屏
-    - 响应 Ctrl+C 优雅退出
+    - 响应 Ctrl+C 优雅退出并同步清理后台进程
     """
+    stream_proc = None
+    stream_status_text = "未启动 (--no-stream)"
+    if start_stream_bot:
+        existing_pid = check_stream_service_running()
+        if existing_pid:
+            stream_status_text = f"● Running (外部后台已运行 PID: {existing_pid})"
+        else:
+            stream_proc = launch_stream_service()
+            if stream_proc:
+                stream_status_text = f"● Running (随 GUI 协同启动 PID: {stream_proc.pid})"
+            else:
+                stream_status_text = "启动异常或未就绪"
+
     server, actual_port = create_server(host=host, start_port=port)
+    server.stream_proc = stream_proc
     base_url = f"http://127.0.0.1:{actual_port}"
 
     print("\n" + "=" * 70)
     print(c("  🚀 合盛硅业 · AI 销售支持中台 · 本地 Web 驾驶舱 & 统一 API 网关", Colors.BOLD + Colors.CYAN))
     print("=" * 70)
-    print(f"  ● 驾驶舱访问地址: {c(base_url, Colors.BOLD + Colors.GREEN)}")
-    print(f"  ● 统一 API 网关:  {c(f'{base_url}/api/cockpit', Colors.CYAN)}")
-    print(f"  ● 研报内嵌端点:   {c(f'{base_url}/api/m7/latest', Colors.CYAN)}")
-    print(f"  ● 核心运行环境:   Python {sys.version.split()[0]} 原生轻量服务 (0 外部第三方库)")
-    print(f"  ● 状态:           {c('● Running (服务运行中)', Colors.GREEN)}")
+    print(f"  ● 驾驶舱访问地址:   {c(base_url, Colors.BOLD + Colors.GREEN)}")
+    print(f"  ● 统一 API 网关:    {c(f'{base_url}/api/cockpit', Colors.CYAN)}")
+    print(f"  ● 钉钉 Stream 机器人: {c(stream_status_text, Colors.GREEN if 'Running' in stream_status_text else Colors.YELLOW)}")
+    print(f"  ● 研报内嵌端点:     {c(f'{base_url}/api/m7/latest', Colors.CYAN)}")
+    print(f"  ● 核心运行环境:     Python {sys.version.split()[0]} 原生轻量服务 (0 外部第三方库)")
+    print(f"  ● 状态:             {c('● Running (服务运行中)', Colors.GREEN)}")
     print("=" * 70)
     print(c("  💡 提示: 默认浏览器将自动弹出，按 Ctrl + C 可终止服务。\n", Colors.DIM))
 
@@ -673,6 +737,15 @@ def start_gui_server(host: str = "127.0.0.1", port: int = 8866, open_browser: bo
             server.serve_forever()
         except KeyboardInterrupt:
             print("\n" + c("正在优雅关闭 AI 销售支持中台 Web 服务...", Colors.YELLOW))
+        finally:
+            if stream_proc and stream_proc.poll() is None:
+                print(c("正在同步关闭钉钉企业机器人长连接服务...", Colors.YELLOW))
+                try:
+                    stream_proc.terminate()
+                    stream_proc.wait(timeout=3)
+                except Exception:
+                    stream_proc.kill()
+                print(c("钉钉长连接服务已安全退出。", Colors.GREEN))
             server.shutdown()
             server.server_close()
             print(c("中台 Web 服务已安全退出。", Colors.GREEN))
@@ -684,3 +757,4 @@ def start_gui_server(host: str = "127.0.0.1", port: int = 8866, open_browser: bo
 
 if __name__ == "__main__":
     start_gui_server()
+

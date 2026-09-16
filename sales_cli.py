@@ -218,10 +218,12 @@ def create_parser() -> argparse.ArgumentParser:
     p_m7_sub.add_parser("test-push", help="测试钉钉卡片预览推送")
     p_m7_sub.add_parser("daemon", help="启动每日晨间定时守护进程")
 
-    # 9. GUI 本地 Web 驾驶舱与统一 API 网关
-    p_gui = subparsers.add_parser("gui", help="启动本地 Web 驾驶舱大屏与统一 API 网关服务")
-    p_gui.add_argument("--port", type=int, default=8866, help="指定本地服务监听起始端口 (默认: 8866，遇占用自动顺延)")
-    p_gui.add_argument("--no-browser", action="store_true", help="不自动弹出浏览器")
+    # 9. GUI 本地 Web 驾驶舱与统一 API 网关 (默认协同拉起钉钉Stream机器人)
+    for alias in ["gui", "web"]:
+        p_g = subparsers.add_parser(alias, help="启动本地 Web 驾驶舱大屏与统一 API 网关服务 (并联动拉起钉钉Stream机器人)")
+        p_g.add_argument("--port", type=int, default=8866, help="指定本地服务监听起始端口 (默认: 8866，遇占用自动顺延)")
+        p_g.add_argument("--no-browser", action="store_true", help="不自动弹出浏览器")
+        p_g.add_argument("--no-stream", action="store_true", help="不联动启动钉钉Stream机器人")
 
     return parser
 
@@ -233,26 +235,27 @@ def main():
         print_header("AI 销售支持系统 · 统一命令行中台控制台", "System Version: 1.1.0 | Environment: Ready")
         headers = ["模块指令", "功能描述", "主要命令示例"]
         rows = [
-            ["ports", "外部端口接入管理 (CRM/钉钉/ERP/物流/财务/行情)", "python sales_cli.py ports test --all"],
-            ["m1",    "信息自动采集、要素抽取与台账回填",           "python sales_cli.py m1 parse"],
-            ["m2",    "售前-售中-售后 15 节点 SLA 扫描与预警引擎",     "python sales_cli.py m2 scan"],
-            ["m3",    "领导驾驶舱全景数据聚合与前端桥接导出",         "python sales_cli.py m3 export"],
-            ["m4",    "客户画像打标、分层与流失预警 (P3合规隔离)",    "python sales_cli.py m4 profile --id CUST-1005"],
-            ["m5",    "培训中心行业五册学习地图与任务制结业考核",     "python sales_cli.py m5 quiz"],
-            ["m6",    "销售内部 Q&A 行业知识库精准溯源检索",          "python sales_cli.py m6 '工业硅421'"],
-            ["m7",    "每日 AI 研报自动化生成、现货推导与推送",       "python sales_cli.py m7 run --no-push"],
-            ["gui",   "启动本地 Web 驾驶舱大屏与统一 API 网关服务",   "python sales_cli.py gui"],
+            ["ports", "外部端口接入管理 (CRM/钉钉/ERP/物流/财务/行情/搜索)", "python sales_cli.py ports test --all"],
+            ["m1",    "信息自动采集、要素抽取与台账回填",                   "python sales_cli.py m1 parse"],
+            ["m2",    "售前-售中-售后 15 节点 SLA 扫描与预警引擎",             "python sales_cli.py m2 scan"],
+            ["m3",    "领导驾驶舱全景数据聚合与前端桥接导出",                 "python sales_cli.py m3 export"],
+            ["m4",    "客户画像打标、分层与流失预警 (P3合规隔离)",            "python sales_cli.py m4 profile --id CUST-1005"],
+            ["m5",    "培训中心行业五册学习地图与任务制结业考核",             "python sales_cli.py m5 quiz"],
+            ["m6",    "销售内部 Q&A 行业知识库精准溯源检索",                  "python sales_cli.py m6 '工业硅421'"],
+            ["m7",    "每日 AI 研报自动化生成、现货推导与推送",               "python sales_cli.py m7 run --no-push"],
+            ["gui",   "启动本地 Web 驾驶舱大屏 (联动钉钉Stream机器人)",        "python sales_cli.py gui"],
         ]
         print_table(headers, rows)
         print("使用 'python sales_cli.py [module] --help' 查看各模块详细参数。\n")
         return
 
     # 路由分发
-    if args.module == "gui":
+    if args.module in ["gui", "web"]:
         import web_server
         port = getattr(args, "port", 8866)
         open_browser = not getattr(args, "no_browser", False)
-        web_server.start_gui_server(port=port, open_browser=open_browser, blocking=True)
+        start_stream = not getattr(args, "no_stream", False)
+        web_server.start_gui_server(port=port, open_browser=open_browser, blocking=True, start_stream_bot=start_stream)
     elif args.module == "ports":
         from cli.commands.ports import handle_ports_command
         handle_ports_command(args)

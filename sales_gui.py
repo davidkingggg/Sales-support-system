@@ -70,7 +70,7 @@ PORT_READONLY_NOTES = {
     "market": "行情端口为多源聚合（新浪期货 / 本地现货库 / 奇货可查 / 行业平台），无需配置单一 BaseURL。",
     "knowledge": "知识库为本地语料驱动，语料目录与密级口径在 ports 配置中维护。",
 }
-# 页签1 状态看板的端口展示定义（8 大端口）
+# 页签1 状态看板的端口展示定义（9 大核心端口）
 PORT_BADGE_DEFS = [
     ("crm", "企业 CRM"),
     ("erp", "企业 ERP"),
@@ -80,6 +80,7 @@ PORT_BADGE_DEFS = [
     ("market", "期货/行情"),
     ("knowledge", "知识库文档"),
     ("llm", "通义千问(内网)"),
+    ("search", "全网智能搜索"),
 ]
 
 # ============================================================
@@ -366,6 +367,8 @@ class SalesGUI:
                   command=self.action_dispatch_todos, **b_conf).grid(row=3, column=0, sticky="ew", padx=3, pady=3)
         tk.Button(btn_grid, text="✍️ 快捷新建/派发待办", bg="#f3e8ff", fg="#6b21a8", activebackground="#e9d5ff",
                   command=self._dialog_quick_todo, **b_conf).grid(row=3, column=1, sticky="ew", padx=3, pady=3)
+        tk.Button(btn_grid, text="🤖 启动/检测钉钉Stream机器人", bg="#eff6ff", fg="#0284c7", activebackground="#e0f2fe",
+                  command=self.action_toggle_stream_bot, **b_conf).grid(row=4, column=0, columnspan=2, sticky="ew", padx=3, pady=3)
 
         btn_grid.columnconfigure(0, weight=1)
         btn_grid.columnconfigure(1, weight=1)
@@ -1844,6 +1847,26 @@ class SalesGUI:
                 self.log_error(f"   ✗ 待办派发失败 [{a.get('entity')}]: {err}")
 
         self.log_success(f"🎉 逾期督办待办任务一键下发完毕！共成功推达 {sent_count} 笔。")
+
+    # --- 动作 9: 启动 / 检测钉钉 Stream 机器人守护服务 ---
+    def action_toggle_stream_bot(self):
+        import web_server
+        def _task():
+            self.log_manual("检测钉钉企业机器人 (Stream模式) 运行状态...")
+            pid = web_server.check_stream_service_running()
+            if pid:
+                self.log_success(f"钉钉企业机器人双向通信长连接服务正在运行 (PID: {pid})")
+                self._post_ui(lambda: messagebox.showinfo("钉钉机器人状态", f"钉钉企业机器人 (Stream模式) 正在稳定运行中！\n进程 PID: {pid}"))
+            else:
+                self.log_manual("未检测到运行进程，正在联动启动 ports/dingtalk_stream_service.py...")
+                proc = web_server.launch_stream_service()
+                if proc:
+                    self.log_success(f"钉钉企业机器人长连接服务已成功启动 (PID: {proc.pid})")
+                    self._post_ui(lambda: messagebox.showinfo("启动成功", f"已成功联动启动钉钉企业机器人双向通信服务！\nPID: {proc.pid}"))
+                else:
+                    self.log_error("未能启动钉钉Stream服务，请检查配置与端口。")
+                    self._post_ui(lambda: messagebox.showerror("启动失败", "未能启动钉钉Stream服务，请查看控制台日志。"))
+        threading.Thread(target=_task, daemon=True).start()
 
     # --- 动作 8: 快捷新建 / 自定义派发待办弹窗 ---
     def _dialog_quick_todo(self):
