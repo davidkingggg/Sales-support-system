@@ -23,6 +23,13 @@ import asyncio
 import logging
 from typing import Dict, Any, Optional
 
+if sys.platform.startswith("win"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
@@ -250,6 +257,9 @@ def start_stream_listener():
             Credential,
             ChatbotHandler,
             ChatbotMessage,
+            CallbackMessage,
+            EventMessage,
+            EventHandler,
             AckMessage
         )
     except ImportError:
@@ -257,34 +267,70 @@ def start_stream_listener():
         return
 
     class MiddlePlatformChatbotHandler(ChatbotHandler):
-        async def process(self, callback: ChatbotMessage):
+        async def process(self, callback: CallbackMessage):
             try:
-                raw_text = (callback.text.content if callback.text else "").strip()
-                sender = callback.sender_nick or "业务伙伴"
-                conv_id = callback.conversation_id
+                # 兼容 CallbackMessage 及已解析的 ChatbotMessage
+                if isinstance(callback, ChatbotMessage):
+                    incoming_message = callback
+                elif hasattr(callback, "data") and isinstance(callback.data, dict):
+                    incoming_message = ChatbotMessage.from_dict(callback.data)
+                elif hasattr(callback, "data") and isinstance(callback.data, str):
+                    incoming_message = ChatbotMessage.from_dict(json.loads(callback.data))
+                else:
+                    incoming_message = ChatbotMessage.from_dict(getattr(callback, "data", {}) or {})
 
-                logger.info(f"📩 收到来自 [{sender}] (群聊/会话: {conv_id}) 的消息: {raw_text}")
+                # 提取用户发送的纯文本或富文本
+                raw_text = ""
+                if incoming_message.text and incoming_message.text.content:
+                    raw_text = incoming_message.text.content.strip()
+                elif hasattr(incoming_message, "get_text_list"):
+                    text_list = incoming_message.get_text_list()
+                    if text_list:
+                        raw_text = "".join(text_list).strip()
+
+                sender = incoming_message.sender_nick or "业务伙伴"
+                conv_id = incoming_message.conversation_id or "未知会话"
+
+                logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
                 # 路由中台业务意图
                 result = execute_chatbot_intent(raw_text, sender_nick=sender)
 
-                # 实时回发 Markdown 消息到群聊
-                self.reply_markdown(
-                    title=result["title"],
-                    text=result["markdown"],
-                    incoming_message=callback
-                )
-                logger.info(f"✅ 成功向 [{sender}] 回复卡片: {result['title']}")
+                # 实时向钉钉群回复
+                try:
+                    self.reply_markdown(
+                        title=result["title"],
+                        text=result["markdown"],
+                        incoming_message=incoming_message
+                    )
+                    logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
+                except Exception as ex_md:
+                    logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
+                    try:
+                        self.reply_text(result["markdown"], incoming_message)
+                        logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
+                    except Exception as ex_txt:
+                        logger.error(f"reply_text 降级亦失败: {ex_txt}")
+
                 return AckMessage.STATUS_OK, 'OK'
             except Exception as e:
                 logger.error(f"处理钉钉消息异常: {e}", exc_info=True)
                 return AckMessage.STATUS_SYSTEM_EXCEPTION, str(e)
 
+    class MiddlePlatformEventHandler(EventHandler):
+        async def process(self, event: EventMessage):
+            topic = event.headers.topic if event.headers else "unknown"
+            logger.info(f"🔔 收到钉钉企业事件通知: topic={topic}")
+            return AckMessage.STATUS_OK, 'OK'
+
     credential = Credential(app_key, app_secret)
     client = DingTalkStreamClient(credential)
 
-    # 注册群聊机器人消息回调主题: /v1.0/im/bot/messages/get
-    client.register_callback_handler(ChatbotMessage.TOPIC, MiddlePlatformChatbotHandler())
+    # 注册群聊及委派机器人回调主题
+    handler = MiddlePlatformChatbotHandler()
+    client.register_callback_handler(ChatbotMessage.TOPIC, handler)
+    client.register_callback_handler(ChatbotMessage.DELEGATE_TOPIC, handler)
+    client.register_all_event_handler(MiddlePlatformEventHandler())
 
     logger.info("=" * 65)
     logger.info("🚀 钉钉企业机器人双向通信服务 (Stream 模式) 正在启动...")
