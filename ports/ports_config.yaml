@@ -119,3 +119,14 @@ ports:
     timeout_seconds: 90
     temperature: 0.3
     max_tokens: 4096
+
+  # PORT-09: 全网实时智能搜索 (Tavily AI Search)
+  search:
+    name: "Tavily 全网智能搜索"
+    status: "已集成"
+    mode: "live"
+    base_url: "https://api.tavily.com/search"
+    auth_token: "YOUR_TAVILY_API_KEY"
+    timeout_seconds: 10
+    max_results: 5
+

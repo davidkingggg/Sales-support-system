@@ -213,6 +213,21 @@ def retrieve_business_context(query: str) -> str:
         except Exception as e:
             logger.debug(f"知识库检索跳过: {e}")
 
+    # 5. Tavily 全网实时智能搜索 RAG (PORT-09)
+    search_keywords = ["新闻", "搜", "查一下", "最新消息", "互联网", "网上", "政策", "发改委", "行业动态", "全网", "热点", "外网", "动态", "公告", "财报", "事件", "外部"]
+    should_search = any(k in q_lower for k in search_keywords) or (not context_blocks and len(query.strip()) >= 4)
+    if should_search:
+        try:
+            from ports import get_port
+            search_port = get_port("search")
+            if search_port.is_available():
+                search_data = search_port.search(query, max_results=4)
+                context_str = search_port.format_search_context_for_llm(search_data)
+                if context_str:
+                    context_blocks.append(context_str)
+        except Exception as e:
+            logger.debug(f"全网智能搜索检索跳过: {e}")
+
     return "\n\n".join(context_blocks)
 
 
@@ -248,7 +263,7 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
 
     # 2. 判断是否为纯数据查询需求（如查仓单、查行情、查价格、查客户画像、查逾期红灯清单）
     # 若用户是纯数据查询（未要求写公文、未要求复杂推演与建议），毫秒级直出精准结构化卡片！
-    gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello"]
+    gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello", "新闻", "动态", "政策", "解读", "查一下", "搜", "看看"]
     is_gen_task = any(k in q_lower for k in gen_triggers)
 
     if business_context and not is_gen_task:
@@ -370,9 +385,9 @@ def start_stream_listener():
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 判断是否是长耗时生成任务（写函件、复杂分析），还是毫秒级数据直查任务
+                # 判断是否是长耗时生成任务（写函件、复杂分析、新闻解读），还是毫秒级数据直查任务
                 q_lower = raw_text.lower()
-                gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello"]
+                gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello", "新闻", "动态", "政策", "解读", "查一下", "搜", "看看"]
                 is_gen_task = bool(raw_text) and any(k in q_lower for k in gen_triggers)
 
                 # 1. 仅对需要大模型深度推理的耗时生成任务，发送前置提示卡片；纯数据查询直接在毫秒级输出

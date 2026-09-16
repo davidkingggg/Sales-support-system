@@ -15,6 +15,7 @@ from ports.supply_chain_port import SupplyChainConnector
 from ports.market_port import MarketConnector
 from ports.knowledge_port import KnowledgeConnector
 from ports.llm_port import LLMConnector
+from ports.search_port import SearchConnector
 
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ports_config.yaml")
 
@@ -29,7 +30,7 @@ def load_ports_config() -> Dict[str, Any]:
 def get_port(name: str) -> BaseConnector:
     """
     根据端口名获取对应的适配器实例 (单例缓存)
-    name 选项: crm | dingtalk | erp | logistics | finance | market | knowledge | llm
+    name 选项: crm | dingtalk | erp | logistics | finance | market | knowledge | llm | search
     """
     global _CONNECTORS_CACHE
     name_clean = name.lower().strip()
@@ -52,6 +53,8 @@ def get_port(name: str) -> BaseConnector:
         conn = KnowledgeConnector(cfg)
     elif name_clean in ["llm", "ai", "qwen"]:
         conn = LLMConnector(cfg)
+    elif name_clean in ["search", "tavily", "web"]:
+        conn = SearchConnector(cfg)
     else:
         conn = BaseConnector(name, cfg)
 
