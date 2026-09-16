@@ -205,23 +205,22 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
         llm = get_port("llm")
         if llm.is_available():
             system_prompt = (
-                f"你是企业销售业务支持中台专属的【营销AI助手】。你具备扎实的工业硅/有机硅/多晶硅产业链专业知识、市场分析能力、销售风控经验与商务沟通技巧。\n"
-                f"当前正在钉钉企业群聊中，为业务伙伴 @{sender_nick} 实时提供专业协同。\n\n"
-                "【重要指令】请直接面向用户输出最终中文回答，严禁在回复中输出思考过程或草稿，直接输出结构清晰、要点明确的业务建议与解答。\n\n"
+                f"你是企业销售业务支持中台专属的【营销AI助手】。当前正在钉钉群聊中与业务伙伴 @{sender_nick} 协同。\n"
+                "【极重要输出指令】请直接面向用户输出最终中文回答，严禁输出任何思考过程或自我分析草稿！语言务必干练精炼，核心回答控制在 150~250 字以内，条理分明。\n\n"
             )
             if business_context:
                 system_prompt += (
-                    f"【系统实时检索到的企业中台数据事实（供你结合分析）】：\n"
+                    f"【系统实时检索到的企业中台数据事实】：\n"
                     f"{business_context}\n\n"
                 )
             system_prompt += (
                 "【回复准则】：\n"
-                "1. 全能支持：无论是数据查询、风控测算、商务公文起草、价格推演、技术答疑，还是日常工作交流，均给予专业、精炼、切实可行的回答；\n"
-                "2. 深度融入中台数据：若提供了中台数据，请直接引用并给出针对性的商业洞察与风险控制建议；若无需中台数据，直接根据你的专业知识严谨解答；\n"
-                "3. 排版美观：控制在 150~350 字精炼篇幅内，使用 Markdown 结构化输出（重点加粗、项目列表、适量 Emoji），便于手机端钉钉快速阅读。"
+                "1. 全能支持：无论是数据查询、风控测算、公文起草、价格推演、技术答疑还是日常交流，均给予专业、精炼、切实可行的回答；\n"
+                "2. 深度融入中台数据：若提供了中台数据，请直接引用并给出针对性的商业洞察与风险控制建议；\n"
+                "3. 排版美观：精炼紧凑，使用 Markdown 结构化输出（重点加粗、项目列表、适量 Emoji）。"
             )
 
-            llm_reply = llm.chat(prompt=q, system_prompt=system_prompt, max_tokens=2048)
+            llm_reply = llm.chat(prompt=q, system_prompt=system_prompt, max_tokens=1024)
             if llm_reply and llm_reply.strip() and not llm_reply.startswith("[大模型调用异常"):
                 title_summary = q[:15] if len(q) <= 15 else q[:15] + "..."
                 return {
@@ -308,19 +307,41 @@ def start_stream_listener():
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 异步并发执行：立刻确认 WebSocket ACK，在后台任务中执行大模型推理并发送卡片
+                # 1. 秒级发送思考提示交互卡片，让群友立刻知道机器人正在全力处理中！
+                preview_snippet = raw_text[:20] + ("..." if len(raw_text) > 20 else "")
+                try:
+                    ack_card_text = (
+                        f"🤖 **营销AI助手** 收到业务伙伴 @{sender} 需求：\n\n"
+                        f"> “*{preview_snippet}*”\n\n"
+                        f"⏳ 正在穿透企业中台数据并由公司内网大模型 (`Qwen3.8-27B`) 深度生成中，预计约 **5~10 秒** 完成，请稍候..."
+                    )
+                    self.reply_markdown(
+                        title="营销AI助手 · 正在深度处理",
+                        text=ack_card_text,
+                        incoming_message=incoming_message
+                    )
+                except Exception as ex_ack:
+                    logger.debug(f"前置提示卡片发送跳过: {ex_ack}")
+
+                # 2. 异步并发执行大模型推理与最终答复
                 async def _async_handle_and_reply():
                     try:
                         result = await asyncio.to_thread(execute_chatbot_intent, raw_text, sender_nick=sender)
 
                         def do_send_reply():
                             try:
-                                self.reply_markdown(
+                                resp = self.reply_markdown(
                                     title=result["title"],
                                     text=result["markdown"],
                                     incoming_message=incoming_message
                                 )
-                                logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
+                                errcode = resp.get("errcode", 0) if isinstance(resp, dict) else 0
+                                if errcode != 0:
+                                    logger.warning(f"reply_markdown 接口返回 errcode={errcode}, errmsg={resp.get('errmsg')}，尝试降级纯文本...")
+                                    self.reply_text(result["markdown"], incoming_message)
+                                    logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
+                                else:
+                                    logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
                             except Exception as ex_md:
                                 logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
                                 try:
