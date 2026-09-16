@@ -5,6 +5,9 @@
 M7-扩展能力/Q1-市场行情/Account.txt
 *.secret
 credentials/
+.env
+.env.local
+.env.*.local
 
 # 依赖与临时文件
 node_modules/

@@ -1,5 +1,9 @@
 # 企业级 AI 销售业务支持中台系统 (Sales Support Middle Platform)
 
+[![CI](https://github.com/davidkingggg/Sales-support-system/actions/workflows/ci.yml/badge.svg)](https://github.com/davidkingggg/Sales-support-system/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
+
 一套专为大宗工业品及制造业打造的轻量、敏捷、自主可控的 **AI 销售业务协同中台**。系统坚持 **“中台以自动化为先、消息中枢为触达入口、异常主动推送、日常无需人工巡检”** 的建设原则，统一贯穿售前、售中、售后的 15 个标准业务节点。
 
 ---
@@ -85,21 +89,25 @@
 
 ### 1. 环境准备
 - **Python**: 3.10 及以上版本
-- 依赖项多采用标准库（内置 `urllib`, `http.server`, `json`, `sqlite3` 等），无需庞大环境即可轻量化运行。若需执行完整测试或 YAML 解析，请安装：
+- 依赖项多采用标准库（内置 `urllib`, `http.server`, `json`, `sqlite3` 等），轻量化无沉重框架袱。安装核心依赖：
   ```bash
-  pip install pyyaml
+  pip install -r requirements.txt
   ```
 
 ### 2. 端口配置与模式设定
-复制 `ports/ports_config.example.yaml` 为 `ports/ports_config.yaml`：
+复制 `ports/ports_config.example.yaml` 为 `ports/ports_config.yaml`（或复制 `.env.example` 为 `.env`）：
 ```bash
 cp ports/ports_config.example.yaml ports/ports_config.yaml
 ```
 - 默认配置已开启 `mock` 模式，开箱即可通过本地仿真数据完成所有业务流程测试。
-- 如需接通真实生产系统（如钉钉机器人 Webhook、私有化 vLLM 模型），只需将对应端口的 `mode` 修改为 `live` 并填入实际 Token/BaseURL。
+- 如需接通真实生产系统（如钉钉机器人、私有化大模型），只需将对应端口的 `mode` 修改为 `live` 并填入实际 Token/BaseURL。
 
-### 3. 启动本地 API 网关与驾驶舱
-运行 `web_server.py` 启动中台网关（默认端口 8899）：
+### 3. 一键启动（Windows 用户）
+系统内置了免命令的一键运行批处理脚本：
+- **🖥️ 双击 `start_web.bat`**：一键拉起本地 API 网关并自动打开数字驾驶舱浏览器；
+- **⚙️ 双击 `start_gui.bat`**：一键拉起桌面端多页签运维与规则配置控制台。
+
+或通过命令行运行 `web_server.py` 启动中台网关（默认端口 8899）：
 ```bash
 python web_server.py --port 8899
 ```
