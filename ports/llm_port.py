@@ -23,7 +23,7 @@ class LLMConnector(BaseConnector):
         self.model = config.get("model", "Qwen3.8-27B-FP8")
         self.base_url = config.get("base_url", "http://127.0.0.1:8888/v1").rstrip("/")
         self.auth_token = config.get("auth_token", "YOUR_LLM_AUTH_TOKEN")
-        self.timeout = config.get("timeout_seconds", 60)
+        self.timeout = config.get("timeout_seconds", 120)
         self.default_temperature = config.get("temperature", 0.3)
         self.default_max_tokens = config.get("max_tokens", 4096)
 

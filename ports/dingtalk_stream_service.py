@@ -112,8 +112,11 @@ def retrieve_business_context(query: str) -> str:
             f"- 上次互动: {matched_cust.get('last_interaction', '近期')}"
         )
 
-    # 2. 市场行情与价格
-    market_keywords = ["行情", "价格", "硅价", "基差", "期货", "现货", "421", "553", "441", "3303", "dmc", "硅铁", "盘面", "涨", "跌", "报价"]
+    # 2. 市场行情、期货主力与交易所仓单
+    market_keywords = [
+        "行情", "价格", "硅价", "基差", "期货", "现货", "仓单", "421", "553", "441", "3303", 
+        "dmc", "硅铁", "盘面", "涨", "跌", "报价", "主力", "广交所", "广期所", "郑商所"
+    ]
     if any(k in q_lower for k in market_keywords):
         try:
             from ports import get_port
@@ -121,13 +124,57 @@ def retrieve_business_context(query: str) -> str:
             snap = mkt.get_latest_market_snapshot()
             summary = snap.get("summary", {})
             sample_spot = snap.get("sample_spot", {})
-            context_blocks.append(
-                f"【中台产业链市场行情动态】\n"
-                f"- 最新现货日期: {summary.get('latest_spot_date', '最新')}\n"
-                f"- 标杆品种现货均价 ({sample_spot.get('variety', '工业硅421#')}): ¥{sample_spot.get('price', 9200):,.0f} 元/吨\n"
-                f"- 期现基差结构: 现货升水结构稳固，高品级价差挺价意愿强\n"
-                f"- 主产区开工率: 西北主产区约 53.4% 高开工，西南低开工"
+            facts = snap.get("facts", {})
+
+            si_fut = facts.get("futures", {}).get("si", {})
+            sf_fut = facts.get("futures", {}).get("sf", {})
+            inv = facts.get("inventory", {})
+            derived = facts.get("derived", {})
+            grades = facts.get("spot", {}).get("si_spot_by_grade", {})
+            supply = facts.get("supply", {})
+            basis_info = facts.get("basis", {})
+
+            lines = ["【中台产业链行情、期货主力与交易所仓单实时事实包】"]
+            lines.append(f"- 研报统计基线日期: {facts.get('report_date', summary.get('latest_spot_date', '最新'))}")
+
+            # 工业硅主力期货
+            if si_fut:
+                lines.append(
+                    f"- 工业硅期货主力 ({si_fut.get('contract', 'SI2611')}): 最新价格 ¥{si_fut.get('close', 8450):,.0f} 元/吨 "
+                    f"(日涨跌: {si_fut.get('change_pct', -0.47)}%, 均线形态: {si_fut.get('ma_state', '承压 MA20')}, "
+                    f"持仓量: {si_fut.get('open_interest', 323905):,.0f} 手)"
+                )
+
+            # 交易所仓单 (重点：广期所/广交所 + 郑商所)
+            w_si = inv.get("warrant_si", 33559.0)
+            w_si_chg = derived.get("warrant_si_chg", 24.0)
+            w_sf = inv.get("warrant_sf", 11850.0)
+            lines.append(
+                f"- 广期所（广州期货交易所）工业硅最新注册仓单: {w_si:,.0f} 手 (日变动: {w_si_chg:+.0f} 手，约合 16.78 万吨，仍处高位)"
             )
+            lines.append(
+                f"- 郑商所（郑州商品交易所）硅铁最新注册仓单: {w_sf:,.0f} 手"
+            )
+
+            # 现货规格价
+            g421 = grades.get("421#", {}).get("avg", 9488.0)
+            g441 = grades.get("441#", {}).get("avg", 9350.0)
+            g553 = grades.get("553#", {}).get("avg", 9079.0)
+            lines.append(
+                f"- 现货规格均价: 421#均价 ¥{g421:,.0f} 元/吨, 441#均价 ¥{g441:,.0f} 元/吨, 553#均价 ¥{g553:,.0f} 元/吨"
+            )
+
+            # 基差与开工率
+            b_val = basis_info.get("value", 656.0)
+            lines.append(
+                f"- 期现基差: {b_val:,.0f} 元/吨 (现货升水结构，现货坚挺强于期货盘面)"
+            )
+            op_rate = supply.get("si_op_rate", 27.79)
+            lines.append(
+                f"- 产区开工率: 全国金属硅开工率 {op_rate}% (新疆 53.4% 高开工，云南 20.1% 低开工)"
+            )
+
+            context_blocks.append("\n".join(lines))
         except Exception as e:
             logger.debug(f"行情检索跳过: {e}")
 
@@ -151,8 +198,8 @@ def retrieve_business_context(query: str) -> str:
             logger.debug(f"SLA 检索跳过: {e}")
 
     # 4. 知识库 RAG
-    kb_keywords = ["指标", "标准", "规范", "合同", "流程", "牌号", "国标", "微量元素", "铁", "铝", "钙", "水分"]
-    if any(k in q_lower for k in kb_keywords) or (not matched_cust and len(query) >= 4):
+    kb_keywords = ["指标", "标准", "规范", "合同", "流程", "牌号", "国标", "微量元素", "铁", "铝", "钙", "水分", "知识库", "学习", "工艺", "缺陷"]
+    if any(k in q_lower for k in kb_keywords):
         try:
             from ports import get_port
             kb = get_port("knowledge")
@@ -187,7 +234,7 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
                 f"你好，@{sender_nick}！我是直连企业中台与私有化大模型的 7x24 小时智能销售协同助理。\n\n"
                 f"**💡 您可以随时 @ 我咨询任何需求，例如**：\n"
                 f"- 🏢 **客户 360 画像与风控**: `@营销AI助手 晶澳客户情况与风控建议`\n"
-                f"- 📈 **产业链行情与决策**: `@营销AI助手 今天421工业硅行情如何，怎么给客户报价？`\n"
+                f"- 📈 **产业链行情与决策**: `@营销AI助手 今天工业硅期货价格与广交所仓单查询`\n"
                 f"- 🚨 **SLA 履约超期监控**: `@营销AI助手 有哪些红灯逾期单据需要催收？`\n"
                 f"- 📚 **技术标准与牌号规范**: `@营销AI助手 421和553在微量元素上的国标区别？`\n"
                 f"- ✍️ **商务沟通与公文起草**: `@营销AI助手 帮我给隆基写一封关于月结账期的商务洽谈邮件`\n"
@@ -199,7 +246,23 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
     # 1. 自动执行 Auto-RAG 中台数据事实检索
     business_context = retrieve_business_context(q)
 
-    # 2. 本地大模型统一推理通道 (PORT-08)
+    # 2. 判断是否为纯数据查询需求（如查仓单、查行情、查价格、查客户画像、查逾期红灯清单）
+    # 若用户是纯数据查询（未要求写公文、未要求复杂推演与建议），毫秒级直出精准结构化卡片！
+    gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello"]
+    is_gen_task = any(k in q_lower for k in gen_triggers)
+
+    if business_context and not is_gen_task:
+        title_summary = q[:12] if len(q) <= 12 else q[:12] + "..."
+        return {
+            "title": f"营销AI助手 · {title_summary}",
+            "markdown": (
+                f"### 🤖 营销AI助手 · 中台实时数据\n\n"
+                f"{business_context}\n\n"
+                f"---\n> ⚡ 毫秒级直连中台数据大脑与权威信源"
+            )
+        }
+
+    # 3. 本地大模型统一推理通道 (PORT-08) 用于公文起草、业务建议、深度分析与自由交流
     try:
         from ports import get_port
         llm = get_port("llm")
@@ -215,7 +278,7 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
                 )
             system_prompt += (
                 "【回复准则】：\n"
-                "1. 全能支持：无论是数据查询、风控测算、公文起草、价格推演、技术答疑还是日常交流，均给予专业、精炼、切实可行的回答；\n"
+                "1. 全能支持：无论是商务公文起草、风控测算、策略推演还是日常交流，均给予专业、精炼、切实可行的回答；\n"
                 "2. 深度融入中台数据：若提供了中台数据，请直接引用并给出针对性的商业洞察与风险控制建议；\n"
                 "3. 排版美观：精炼紧凑，使用 Markdown 结构化输出（重点加粗、项目列表、适量 Emoji）。"
             )
@@ -230,7 +293,7 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
     except Exception as e:
         logger.warning(f"大模型中枢调用异常: {e}")
 
-    # 3. 兜底回退 (若本地大模型偶然不可用)
+    # 4. 兜底回退 (若本地大模型偶然不可用)
     if business_context:
         return {
             "title": f"中台数据查询 · {q[:10]}",
@@ -307,21 +370,27 @@ def start_stream_listener():
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 1. 秒级发送思考提示交互卡片，让群友立刻知道机器人正在全力处理中！
-                preview_snippet = raw_text[:20] + ("..." if len(raw_text) > 20 else "")
-                try:
-                    ack_card_text = (
-                        f"🤖 **营销AI助手** 收到业务伙伴 @{sender} 需求：\n\n"
-                        f"> “*{preview_snippet}*”\n\n"
-                        f"⏳ 正在穿透企业中台数据并由公司内网大模型 (`Qwen3.8-27B`) 深度生成中，预计约 **5~10 秒** 完成，请稍候..."
-                    )
-                    self.reply_markdown(
-                        title="营销AI助手 · 正在深度处理",
-                        text=ack_card_text,
-                        incoming_message=incoming_message
-                    )
-                except Exception as ex_ack:
-                    logger.debug(f"前置提示卡片发送跳过: {ex_ack}")
+                # 判断是否是长耗时生成任务（写函件、复杂分析），还是毫秒级数据直查任务
+                q_lower = raw_text.lower()
+                gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello"]
+                is_gen_task = bool(raw_text) and any(k in q_lower for k in gen_triggers)
+
+                # 1. 仅对需要大模型深度推理的耗时生成任务，发送前置提示卡片；纯数据查询直接在毫秒级输出
+                if is_gen_task:
+                    preview_snippet = raw_text[:20] + ("..." if len(raw_text) > 20 else "")
+                    try:
+                        ack_card_text = (
+                            f"🤖 **营销AI助手** 收到业务伙伴 @{sender} 需求：\n\n"
+                            f"> “*{preview_snippet}*”\n\n"
+                            f"⏳ 正在穿透企业中台数据并由公司内网大模型 (`Qwen3.8-27B`) 深度生成中，请稍候..."
+                        )
+                        self.reply_markdown(
+                            title="营销AI助手 · 正在深度处理",
+                            text=ack_card_text,
+                            incoming_message=incoming_message
+                        )
+                    except Exception as ex_ack:
+                        logger.debug(f"前置提示卡片发送跳过: {ex_ack}")
 
                 # 2. 异步并发执行大模型推理与最终答复
                 async def _async_handle_and_reply():

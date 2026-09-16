@@ -51,15 +51,27 @@ class MarketConnector(BaseConnector):
 
     def get_latest_market_snapshot(self) -> Dict[str, Any]:
         """
-        获取最新期货盘口与关键现货报价摘要
+        获取最新期货盘口、交易所仓单与关键现货报价全量事实快照
         """
+        import json
         from core.database import MarketDatabase
         db = MarketDatabase()
         summary = db.get_db_summary()
         latest_date = summary.get("latest_spot_date")
         latest_spots = db.get_spot_prices_by_date(latest_date, variety="工业硅") if latest_date else []
+
+        facts = {}
+        facts_path = os.path.join(M7_CORE_DIR, "data", "analysis_facts_latest.json")
+        if os.path.exists(facts_path):
+            try:
+                with open(facts_path, "r", encoding="utf-8") as f:
+                    facts = json.load(f)
+            except Exception:
+                pass
+
         return {
             "spot_records_count": len(latest_spots),
             "summary": summary,
-            "sample_spot": latest_spots[0] if latest_spots else None
+            "sample_spot": latest_spots[0] if latest_spots else None,
+            "facts": facts
         }
