@@ -27,6 +27,39 @@ class LLMConnector(BaseConnector):
         self.default_temperature = config.get("temperature", 0.3)
         self.default_max_tokens = config.get("max_tokens", 4096)
 
+        # 优先读取 .env / 环境变量覆盖 (支持 Qwen, DeepSeek, OpenAI, Ollama 等)
+        env_token = os.environ.get("LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+        env_url = os.environ.get("LLM_BASE_URL") or os.environ.get("OPENAI_BASE_URL")
+        env_model = os.environ.get("LLM_MODEL") or os.environ.get("OPENAI_MODEL")
+
+        env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+        if os.path.exists(env_file):
+            try:
+                with open(env_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            k, v = line.split("=", 1)
+                            k, v = k.strip(), v.strip().strip("'").strip('"')
+                            if k in ("LLM_API_KEY", "OPENAI_API_KEY") and not env_token:
+                                env_token = v
+                            elif k in ("LLM_BASE_URL", "OPENAI_BASE_URL") and not env_url:
+                                env_url = v
+                            elif k in ("LLM_MODEL", "OPENAI_MODEL") and not env_model:
+                                env_model = v
+            except Exception:
+                pass
+
+        if env_token and env_token != "YOUR_LLM_AUTH_TOKEN":
+            self.auth_token = env_token
+            self.mode = "live"
+        if env_url:
+            self.base_url = env_url.rstrip("/")
+            if "localhost" in self.base_url or "127.0.0.1" in self.base_url:
+                self.mode = "live"
+        if env_model:
+            self.model = env_model
+
     def health_check(self) -> PortResponse:
         """探针健康检查：探测内网 vLLM /v1/models 或轻量推理"""
         start_t = time.time()

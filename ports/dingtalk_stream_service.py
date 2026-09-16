@@ -242,15 +242,61 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
         except Exception as e:
             logger.warning(f"知识库查询失败: {e}")
 
+    # 6. 大模型自由闲聊与通用问答 (PORT-08)
+    try:
+        from ports import get_port
+        llm = get_port("llm")
+        if not llm.is_mock():
+            system_prompt = (
+                f"你是企业级【销售支持中台·营销AI助手】。当前正在钉钉群聊中与业务伙伴 @{sender_nick} 交流。\n"
+                "你可以协助销售日常沟通、撰写商务回复、解答硅材料与光伏行业问题，也可以进行友好自然的闲聊。\n"
+                "回复风格：专业、高效、亲切、结构化，适当使用 Emoji 与 Markdown 排版。"
+            )
+            llm_reply = llm.chat(prompt=q, system_prompt=system_prompt)
+            if llm_reply and llm_reply.strip():
+                return {
+                    "title": "营销AI助手",
+                    "markdown": f"### 🤖 营销AI助手\n\n{llm_reply.strip()}\n\n> 💡 由企业大模型驱动"
+                }
+    except Exception as e:
+        logger.warning(f"大模型推理调用异常: {e}")
+
+    # 常见问候与闲聊的自然语义处理 (离线/Mock 友好模式)
+    if any(k in q_lower for k in ["你好", "您好", "在吗", "在不在", "hi", "hello", "早", "早上好", "下午好"]):
+        return {
+            "title": "营销AI助手",
+            "markdown": (
+                f"### 🤖 营销AI助手\n\n"
+                f"你好呀，@{sender_nick}！随时为您提供销售业务支持。\n\n"
+                f"今天需要我帮您查客户画像、看行情研报，还是扫描超期红灯单据？随时告诉我！"
+            )
+        }
+
+    if any(k in q_lower for k in ["你是谁", "介绍", "你能做什么", "什么功能", "介绍一下"]):
+        return {
+            "title": "营销AI助手 · 个人名片",
+            "markdown": (
+                f"### 🤖 我是您的企业销售业务支持中台 · 营销AI助手\n\n"
+                f"我直连企业 CRM、SLA 规则引擎与期现行情中心，提供以下支持：\n\n"
+                f"- **🔍 查客户画像**: 实时穿透 360° 档案、授信额度与流失评级（如：`@营销AI助手 晶澳`）\n"
+                f"- **🚨 SLA红黄灯监控**: 实时扫描应收逾期与交付滞留（如：`@营销AI助手 红灯`）\n"
+                f"- **📈 产业行情研报**: 获取工业硅/有机硅最新盘口与商务谈判挺价建议（如：`@营销AI助手 行情`）\n"
+                f"- **📚 权威知识库**: 检索五册行业标准、生产指标与合规条款（如：`@营销AI助手 知识库 421`）\n"
+                f"- **💬 自由闲聊与写信**: 支持直连私有化大模型进行全能问答与闲聊互动！"
+            )
+        }
+
     # 兜底通用回复
     return {
         "title": "营销AI助手",
         "markdown": (
             f"收到您的咨询：“**{q}**”。\n\n"
-            f"您可以发送 **`帮助`** 查看功能列表，或输入：\n"
-            f"- `查客户 晶澳` 查询客户画像\n"
-            f"- `红灯` 扫描逾期与滞留\n"
-            f"- `行情` 查看产业决策建议"
+            f"我是中台营销AI助手，您可以发送 **`帮助`** 查看功能列表，或直接输入：\n"
+            f"- `查客户 晶澳` 查客户画像与授信\n"
+            f"- `红灯` 扫描逾期与滞留工单\n"
+            f"- `行情` 查看期现基差与挺价早报\n"
+            f"- `知识库 421` 检索产品标准\n\n"
+            f"> 💡 提示：在 `.env` 中配置 `LLM_API_KEY` 或连接本地 Ollama，即可解锁无限大模型自由闲聊！"
         )
     }
 
