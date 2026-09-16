@@ -198,7 +198,7 @@ def retrieve_business_context(query: str) -> str:
             logger.debug(f"SLA 检索跳过: {e}")
 
     # 4. 知识库 RAG
-    kb_keywords = ["指标", "标准", "规范", "合同", "流程", "牌号", "国标", "微量元素", "铁", "铝", "钙", "水分", "知识库", "学习", "工艺", "缺陷"]
+    kb_keywords = ["指标", "标准", "规范", "合同", "流程", "牌号", "国标", "微量元素", "铁", "铝", "钙", "水分", "知识库", "学习", "工艺", "缺陷", "退货", "客诉", "质量", "折让", "扣款"]
     if any(k in q_lower for k in kb_keywords):
         try:
             from ports import get_port
@@ -261,12 +261,14 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
     # 1. 自动执行 Auto-RAG 中台数据事实检索
     business_context = retrieve_business_context(q)
 
-    # 2. 判断是否为纯数据查询需求（如查仓单、查行情、查价格、查客户画像、查逾期红灯清单）
-    # 若用户是纯数据查询（未要求写公文、未要求复杂推演与建议），毫秒级直出精准结构化卡片！
-    gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello", "新闻", "动态", "政策", "解读", "查一下", "搜", "看看"]
-    is_gen_task = any(k in q_lower for k in gen_triggers)
+    # 2. 极简客观数据秒级直查 (当且仅当输入极短且为纯数字/指标查询词时直出，其余一切消息全交由本地大模型深度处理)
+    is_pure_data_query = (
+        len(q) <= 15 and
+        any(k in q_lower for k in ["查仓单", "仓单查询", "期货价格", "最新价格", "查价格", "421价格", "553价格"]) and
+        not any(k in q_lower for k in ["批示", "建议", "为什么", "怎么", "分析", "沟通", "处理", "通报", "请", "如何", "退货", "异常", "质量"])
+    )
 
-    if business_context and not is_gen_task:
+    if business_context and is_pure_data_query:
         title_summary = q[:12] if len(q) <= 12 else q[:12] + "..."
         return {
             "title": f"营销AI助手 · {title_summary}",
@@ -277,26 +279,28 @@ def execute_chatbot_intent(query: str, sender_nick: str = "业务伙伴") -> Dic
             )
         }
 
-    # 3. 本地大模型统一推理通道 (PORT-08) 用于公文起草、业务建议、深度分析与自由交流
+    # 3. 本地大模型统一推理中枢 (PORT-08)：只要 @ 营销AI助手，全场景深度协同处理
     try:
         from ports import get_port
         llm = get_port("llm")
         if llm.is_available():
             system_prompt = (
-                f"你是企业销售业务支持中台专属的【营销AI助手】。当前正在钉钉群聊中与业务伙伴 @{sender_nick} 协同。\n"
-                "【极重要输出指令】请直接面向用户输出最终中文回答，严禁输出任何思考过程或自我分析草稿！语言务必干练精炼，核心回答控制在 150~250 字以内，条理分明。\n\n"
+                f"你是合盛硅业销售业务协同中台专属的【营销AI助手】。当前正在钉钉业务群聊中协助业务团队与管理层。\n"
+                "【极重要输出指令】请直接面向群内用户输出最终中文回答，严禁输出任何思考草稿或自言自语！语言务必干练精炼、条理分明，字数控制在 250 字左右。\n\n"
+                "【场景识别与专业协同准则】：\n"
+                "1. 业务汇报与审批请示场景（如收到客诉退换货协商、单据扣款通报、进展汇报，且包含“请领导批示/请指示/通报”等）：\n"
+                "   - 【事项定性】：明确所属业务节点（如 POST-02 客诉与退货异常），提炼核心诉求；\n"
+                "   - 【中台风控审视】：结合中台数据审视对该客户授信、利润、运费及回款的影响；\n"
+                "   - 【拟定批示意见（供领导参考）】：为管理层拟定清晰严谨的批示口径（明确同意退换货的执行边界、财务冲销及质检根因分析要求）；\n"
+                "   - 【闭环指引】：提醒责任业务员及跨部门的后续闭环动作。\n"
+                "2. 商务公文起草场景（催款函、商务洽谈邮件、谈判话术）：直接输出高质量商务公文文本。\n"
+                "3. 业务咨询、行情分析、标准指标与日常自由交流：结合中台事实给出切实可行的专业解答。\n\n"
             )
             if business_context:
                 system_prompt += (
-                    f"【系统实时检索到的企业中台数据事实】：\n"
+                    f"【系统实时检索到的企业中台事实与关联数据】：\n"
                     f"{business_context}\n\n"
                 )
-            system_prompt += (
-                "【回复准则】：\n"
-                "1. 全能支持：无论是商务公文起草、风控测算、策略推演还是日常交流，均给予专业、精炼、切实可行的回答；\n"
-                "2. 深度融入中台数据：若提供了中台数据，请直接引用并给出针对性的商业洞察与风险控制建议；\n"
-                "3. 排版美观：精炼紧凑，使用 Markdown 结构化输出（重点加粗、项目列表、适量 Emoji）。"
-            )
 
             llm_reply = llm.chat(prompt=q, system_prompt=system_prompt, max_tokens=1024)
             if llm_reply and llm_reply.strip() and not llm_reply.startswith("[大模型调用异常"):
@@ -379,25 +383,34 @@ def start_stream_listener():
                     text_list = incoming_message.get_text_list()
                     if text_list:
                         raw_text = "".join(text_list).strip()
+                elif hasattr(incoming_message, "rich_text_content") and incoming_message.rich_text_content:
+                    texts = []
+                    for item in getattr(incoming_message.rich_text_content, "rich_text_list", []) or []:
+                        if isinstance(item, dict) and "text" in item:
+                            texts.append(item["text"])
+                    raw_text = "".join(texts).strip()
 
                 sender = incoming_message.sender_nick or "业务伙伴"
                 conv_id = incoming_message.conversation_id or "未知会话"
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 判断是否是长耗时生成任务（写函件、复杂分析、新闻解读），还是毫秒级数据直查任务
-                q_lower = raw_text.lower()
-                gen_triggers = ["写", "起草", "邮件", "函", "建议", "分析", "为什么", "推演", "谈判", "话术", "怎么", "如何", "讲个", "你好", "在吗", "早", "hi", "hello", "新闻", "动态", "政策", "解读", "查一下", "搜", "看看"]
-                is_gen_task = bool(raw_text) and any(k in q_lower for k in gen_triggers)
+                # 判定是否为毫秒级纯指标直查（极短的纯数字/指标查询词）；其余一切消息均交由大模型深度处理
+                q_strip = raw_text.strip().lower()
+                is_pure_data_query = (
+                    len(q_strip) <= 15 and
+                    any(k in q_strip for k in ["查仓单", "仓单查询", "期货价格", "最新价格", "查价格", "421价格", "553价格"]) and
+                    not any(k in q_strip for k in ["批示", "建议", "为什么", "怎么", "分析", "沟通", "处理", "通报", "请", "如何", "退货", "异常", "质量"])
+                )
 
-                # 1. 仅对需要大模型深度推理的耗时生成任务，发送前置提示卡片；纯数据查询直接在毫秒级输出
-                if is_gen_task:
-                    preview_snippet = raw_text[:20] + ("..." if len(raw_text) > 20 else "")
+                # 1. 对所有需要大模型深度推理的消息，秒发前置提示卡片；纯数据查询直接在毫秒级输出
+                if not is_pure_data_query and raw_text:
+                    preview_snippet = raw_text[:25] + ("..." if len(raw_text) > 25 else "")
                     try:
                         ack_card_text = (
-                            f"🤖 **营销AI助手** 收到业务伙伴 @{sender} 需求：\n\n"
+                            f"🤖 **营销AI助手** 收到业务伙伴 @{sender} 需求/汇报：\n\n"
                             f"> “*{preview_snippet}*”\n\n"
-                            f"⏳ 正在穿透企业中台数据并由公司内网大模型 (`Qwen3.8-27B`) 深度生成中，请稍候..."
+                            f"⏳ 正在穿透企业中台事实并由公司本地大模型 (`Qwen3.8-27B`) 深度分析生成中，请稍候..."
                         )
                         self.reply_markdown(
                             title="营销AI助手 · 正在深度处理",
