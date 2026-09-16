@@ -105,7 +105,8 @@ cp ports/ports_config.example.yaml ports/ports_config.yaml
 ### 3. 一键启动（Windows 用户）
 系统内置了免命令的一键运行批处理脚本：
 - **🖥️ 双击 `start_web.bat`**：一键拉起本地 API 网关并自动打开数字驾驶舱浏览器；
-- **⚙️ 双击 `start_gui.bat`**：一键拉起桌面端多页签运维与规则配置控制台。
+- **⚙️ 双击 `start_gui.bat`**：一键拉起桌面端多页签运维与规则配置控制台；
+- **🤖 双击 `start_dingtalk_bot.bat`**：一键启动钉钉企业机器人双向通信服务 (Stream 模式，免公网 IP 直连钉钉云网关)。
 
 或通过命令行运行 `web_server.py` 启动中台网关（默认端口 8899）：
 ```bash
