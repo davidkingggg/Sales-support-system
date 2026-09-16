@@ -356,24 +356,26 @@ def start_stream_listener():
 
                 logger.info(f"📩 收到来自 [{sender}] (会话: {conv_id}) 的消息: '{raw_text}'")
 
-                # 路由中台业务意图
-                result = execute_chatbot_intent(raw_text, sender_nick=sender)
+                # 异步并发执行：将计算与网络IO放入线程池，保证高并发不阻塞
+                result = await asyncio.to_thread(execute_chatbot_intent, raw_text, sender_nick=sender)
 
-                # 实时向钉钉群回复
-                try:
-                    self.reply_markdown(
-                        title=result["title"],
-                        text=result["markdown"],
-                        incoming_message=incoming_message
-                    )
-                    logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
-                except Exception as ex_md:
-                    logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
+                def do_send_reply():
                     try:
-                        self.reply_text(result["markdown"], incoming_message)
-                        logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
-                    except Exception as ex_txt:
-                        logger.error(f"reply_text 降级亦失败: {ex_txt}")
+                        self.reply_markdown(
+                            title=result["title"],
+                            text=result["markdown"],
+                            incoming_message=incoming_message
+                        )
+                        logger.info(f"✅ 成功向 [{sender}] 发送 Markdown 卡片: {result['title']}")
+                    except Exception as ex_md:
+                        logger.warning(f"reply_markdown 失败，降级为纯文本回复: {ex_md}")
+                        try:
+                            self.reply_text(result["markdown"], incoming_message)
+                            logger.info(f"✅ 降级成功向 [{sender}] 发送纯文本")
+                        except Exception as ex_txt:
+                            logger.error(f"reply_text 降级亦失败: {ex_txt}")
+
+                await asyncio.to_thread(do_send_reply)
 
                 return AckMessage.STATUS_OK, 'OK'
             except Exception as e:
