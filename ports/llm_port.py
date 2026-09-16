@@ -23,7 +23,7 @@ class LLMConnector(BaseConnector):
         self.model = config.get("model", "Qwen3.8-27B-FP8")
         self.base_url = config.get("base_url", "http://127.0.0.1:8888/v1").rstrip("/")
         self.auth_token = config.get("auth_token", "YOUR_LLM_AUTH_TOKEN")
-        self.timeout = config.get("timeout_seconds", 120)
+        self.timeout = config.get("timeout_seconds", 15)
         self.default_temperature = config.get("temperature", 0.3)
         self.default_max_tokens = config.get("max_tokens", 4096)
 
@@ -59,6 +59,30 @@ class LLMConnector(BaseConnector):
                 self.mode = "live"
         if env_model:
             self.model = env_model
+
+    def is_available(self) -> bool:
+        """极速探针：探测大模型端点是否在线存活（带短时缓存，绝不卡死）"""
+        if self.is_mock():
+            return False
+        now = time.time()
+        if hasattr(self, "_last_check_t") and hasattr(self, "_last_available"):
+            if now - self._last_check_t < 15:
+                return self._last_available
+
+        try:
+            req = urllib.request.Request(
+                f"{self.base_url}/models",
+                headers={"Authorization": f"Bearer {self.auth_token}"}
+            )
+            with urllib.request.urlopen(req, timeout=1.5) as resp:
+                ok = resp.status in (200, 204)
+                self._last_check_t = now
+                self._last_available = ok
+                return ok
+        except Exception:
+            self._last_check_t = now
+            self._last_available = False
+            return False
 
     def health_check(self) -> PortResponse:
         """探针健康检查：探测内网 vLLM /v1/models 或轻量推理"""
@@ -123,7 +147,9 @@ class LLMConnector(BaseConnector):
         if self.is_mock():
             return f"[Mock LLM 回复] 针对您的问题：'{prompt[:30]}...'，本地通义千问模拟已完成推理分析。"
 
-        # 1. 极速模式：通过 /v1/completions 与 ChatML 模板预置关闭思考
+        # 快速检查端点是否可达，避免无效等待超时
+        if not self.is_available():
+            return ""
         if bypass_thinking:
             try:
                 cmpl_url = f"{self.base_url}/completions"
